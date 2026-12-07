@@ -12,6 +12,7 @@ export type ProductRecord = {
   details: string;
   price_ghs: number;
   image_url: string;
+  image_urls: string[] | null;
   image_alt: string;
   price_confirmed: boolean;
   active: boolean;
@@ -19,9 +20,11 @@ export type ProductRecord = {
 };
 
 export function mapProduct(row: ProductRecord): Product {
+  const images = row.image_urls?.filter(Boolean) ?? [];
   return {
     id: row.id,
     image: row.image_url,
+    images: images.length > 0 ? images : [row.image_url],
     imageAlt: row.image_alt,
     category: row.category,
     title: row.title,

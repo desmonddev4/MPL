@@ -10,6 +10,7 @@ export const services = [
 export type Product = {
   id: string;
   image: string;
+  images: string[];
   imageAlt: string;
   category: string;
   title: string;

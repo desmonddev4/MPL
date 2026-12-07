@@ -14,6 +14,7 @@ type AdminProduct = {
   details: string;
   price_ghs: number;
   image_url: string;
+  image_urls?: string[];
   image_alt: string;
   active: boolean;
   price_confirmed: boolean;
@@ -25,7 +26,7 @@ type ProductForm = {
   description: string;
   details: string;
   price: string;
-  imageUrl: string;
+  imageUrls: string[];
   imageAlt: string;
   active: boolean;
   priceConfirmed: boolean;
@@ -37,7 +38,7 @@ const emptyForm: ProductForm = {
   description: "",
   details: "",
   price: "",
-  imageUrl: "",
+  imageUrls: [],
   imageAlt: "",
   active: true,
   priceConfirmed: false,
@@ -54,7 +55,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
   const [expandedProductId, setExpandedProductId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [selectedImageName, setSelectedImageName] = useState("");
+  const [selectedImageNames, setSelectedImageNames] = useState<string[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -64,7 +65,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
 
   function startEdit(product: AdminProduct) {
     setEditingId(product.id);
-    setSelectedImageName("");
+    setSelectedImageNames([]);
     setListError("");
     setForm({
       title: product.title,
@@ -72,7 +73,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
       description: product.description,
       details: product.details,
       price: String(product.price_ghs),
-      imageUrl: product.image_url,
+      imageUrls: product.image_urls?.length ? product.image_urls : [product.image_url],
       imageAlt: product.image_alt,
       active: product.active,
       priceConfirmed: product.price_confirmed,
@@ -86,7 +87,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
   function startNew() {
     setEditingId(null);
     setForm(emptyForm);
-    setSelectedImageName("");
+    setSelectedImageNames([]);
     setFeedback("");
     setError("");
     setListError("");
@@ -101,31 +102,39 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
     setFeedback("");
     setListError("");
     try {
-      let imageUrl = form.imageUrl.trim();
-      const file = fileRef.current?.files?.[0];
-      if (file) {
-        const upload = new FormData();
-        upload.set("image", file);
-        const uploadResponse = await fetch("/api/admin/products/upload", { method: "POST", body: upload });
-        const uploadResult = await uploadResponse.json();
-        if (!uploadResponse.ok || typeof uploadResult.imageUrl !== "string") {
-          throw new Error(uploadResult.error || "Product image upload failed.");
+      let imageUrls = form.imageUrls;
+      const files = Array.from(fileRef.current?.files ?? []);
+      if (files.length > 4) throw new Error("Choose no more than four product images.");
+      if (files.length > 0) {
+        const uploadedUrls: string[] = [];
+        for (const file of files) {
+          const upload = new FormData();
+          upload.set("image", file);
+          const uploadResponse = await fetch("/api/admin/products/upload", { method: "POST", body: upload });
+          const uploadResult = await uploadResponse.json();
+          if (!uploadResponse.ok || typeof uploadResult.imageUrl !== "string") {
+            throw new Error(uploadResult.error || "Product image upload failed.");
+          }
+          uploadedUrls.push(uploadResult.imageUrl);
         }
-        imageUrl = uploadResult.imageUrl;
+        imageUrls = uploadedUrls;
       }
 
       const price = Number(form.price);
       if (!Number.isFinite(price) || price <= 0) {
         throw new Error("Enter a valid product price.");
       }
-      if (!imageUrl) throw new Error("Upload an image for this product before saving.");
+      if (imageUrls.length === 0 || imageUrls.length > 4) {
+        throw new Error("Upload between one and four images for this product.");
+      }
       const payload = {
         title: form.title,
         category: form.category,
         description: form.description,
         details: form.details,
         price,
-        imageUrl,
+        imageUrl: imageUrls[0],
+        imageUrls,
         imageAlt: form.imageAlt,
         active: form.active,
         priceConfirmed: form.priceConfirmed,
@@ -150,13 +159,13 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
         description: saved.description,
         details: saved.details,
         price: String(saved.price_ghs),
-        imageUrl: saved.image_url,
+        imageUrls: saved.image_urls?.length ? saved.image_urls : [saved.image_url],
         imageAlt: saved.image_alt,
         active: saved.active,
         priceConfirmed: saved.price_confirmed,
       });
       if (fileRef.current) fileRef.current.value = "";
-      setSelectedImageName("");
+      setSelectedImageNames([]);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Product could not be saved.");
     } finally {
@@ -181,7 +190,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
       if (editingId === product.id) {
         setEditingId(null);
         setForm(emptyForm);
-        setSelectedImageName("");
+        setSelectedImageNames([]);
         if (fileRef.current) fileRef.current.value = "";
       }
     } catch (cause) {
@@ -222,23 +231,40 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
           <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Product details
             <textarea value={form.details} onChange={(event) => setField("details", event.target.value)} maxLength={4000} rows={3} className="admin-input" />
           </label>
-          <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Product image
+          <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Product images (up to 4)
             <span className={styles.uploadRow}>
               <input
                 ref={fileRef}
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
-                aria-label="Choose a product image"
+                multiple
+                aria-label="Choose up to four product images"
                 tabIndex={-1}
                 className={styles.fileInput}
-                onChange={(event) => setSelectedImageName(event.target.files?.[0]?.name ?? "")}
+                onChange={(event) => {
+                  const files = Array.from(event.target.files ?? []);
+                  if (files.length > 4) {
+                    event.target.value = "";
+                    setSelectedImageNames([]);
+                    setError("Choose no more than four product images.");
+                    return;
+                  }
+                  setSelectedImageNames(files.map((file) => file.name));
+                  setError("");
+                }}
               />
               <button type="button" onClick={() => fileRef.current?.click()} className={styles.uploadButton}>
-                <Upload size={15} /> Upload image
+                <Upload size={15} /> Upload images
               </button>
-              <span className={styles.uploadName}>{selectedImageName || (editingId ? "Current image will be kept" : "No image selected")}</span>
+              <span className={styles.uploadName}>
+                {selectedImageNames.length > 0
+                  ? selectedImageNames.join(", ")
+                  : editingId
+                    ? `${form.imageUrls.length} current image${form.imageUrls.length === 1 ? "" : "s"}`
+                    : "No images selected"}
+              </span>
             </span>
-            <span className="mt-1 block text-xs font-normal text-brand-ink/50">JPG, PNG or WebP, up to 5 MB. Leave empty to keep the current image.</span>
+            <span className="mt-1 block text-xs font-normal text-brand-ink/50">JPG, PNG or WebP, up to 5 MB each. Selecting new files replaces the current image set.</span>
           </label>
           <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Image description
             <input value={form.imageAlt} onChange={(event) => setField("imageAlt", event.target.value)} maxLength={240} className="admin-input" />

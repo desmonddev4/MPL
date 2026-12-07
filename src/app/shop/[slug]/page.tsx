@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { notFound } from "next/navigation";
+import ProductImageGallery from "@/components/ProductImageGallery";
 import ProductDetailActions from "@/components/ProductDetailActions";
 import { formatPrice } from "@/lib/content";
 import { getStoreProducts } from "@/lib/store";
@@ -38,18 +38,7 @@ export default async function ProductDetailPage({ params }: Props) {
         </Link>
 
         <div className="mt-5 grid gap-6 lg:grid-cols-2 lg:gap-10">
-          <div className={`product-media relative aspect-[4/3] w-full self-start rounded-[2rem] border border-white bg-white p-3 shadow-xl shadow-brand/10 ${product.photo ? "bg-brand-deep" : ""}`}>
-            <Image
-              src={product.image}
-              alt={product.imageAlt}
-              fill
-              unoptimized={product.image.startsWith("http")}
-              priority
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className={`rounded-[1.5rem] ${product.originalBackground || product.photo ? "object-cover" : "object-contain p-8"}`}
-            />
-            <span className="absolute left-6 top-6 z-20 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold text-brand shadow-sm">{product.category}</span>
-          </div>
+          <ProductImageGallery key={product.id} images={product.images} title={product.title} imageAlt={product.imageAlt} />
 
           <div className="glass rounded-[2rem] p-5 sm:p-7 lg:p-8">
             <p className="text-xs font-semibold uppercase tracking-[.16em] text-brand-signal">Product details</p>
