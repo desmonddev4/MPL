@@ -159,7 +159,7 @@ export default async function Home() {
                     fill
                     unoptimized={product.image.startsWith("http")}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className={`z-10 ${product.originalBackground || product.photo ? "object-cover" : "object-contain p-8"} transition-transform duration-500 group-hover:scale-105`}
+                    className="z-10 object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
                 <div className="mt-5 flex flex-1 items-start justify-between gap-4">
