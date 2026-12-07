@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Eye, EyeOff, LoaderCircle, Pencil, Plus, Save, Trash2, Upload, X } from "lucide-react";
 import { formatPrice } from "@/lib/content";
@@ -45,16 +45,15 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
   const [products, setProducts] = useState(initialProducts);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<ProductForm>(emptyForm);
-  const [feedback, setFeedback] = useState("");
   const [error, setError] = useState("");
   const [listFeedback, setListFeedback] = useState("");
   const [listError, setListError] = useState("");
   const [expandedProductId, setExpandedProductId] = useState<string | null>(null);
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [selectedImageNames, setSelectedImageNames] = useState<string[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
 
   function setField<K extends keyof ProductForm>(key: K, value: ProductForm[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -62,8 +61,10 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
 
   function startEdit(product: AdminProduct) {
     setEditingId(product.id);
+    setIsFormOpen(true);
     setSelectedImageNames([]);
     setListError("");
+    setListFeedback("");
     setForm({
       title: product.title,
       category: product.category,
@@ -74,28 +75,55 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
       active: product.active,
       priceConfirmed: product.price_confirmed,
     });
-    setFeedback("");
     setError("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
     if (fileRef.current) fileRef.current.value = "";
   }
 
   function startNew() {
     setEditingId(null);
+    setIsFormOpen(true);
     setForm(emptyForm);
     setSelectedImageNames([]);
-    setFeedback("");
     setError("");
     setListError("");
+    setListFeedback("");
     if (fileRef.current) fileRef.current.value = "";
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+
+  function closeForm() {
+    if (busy) return;
+    setIsFormOpen(false);
+    setEditingId(null);
+    setForm(emptyForm);
+    setSelectedImageNames([]);
+    setError("");
+    if (fileRef.current) fileRef.current.value = "";
+  }
+
+  useEffect(() => {
+    if (!isFormOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !busy) {
+        setIsFormOpen(false);
+        setEditingId(null);
+        setForm(emptyForm);
+        setSelectedImageNames([]);
+        setError("");
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [busy, isFormOpen]);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setError("");
-    setFeedback("");
     setListError("");
     try {
       let imageUrls = form.imageUrls;
@@ -158,22 +186,10 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
       setProducts((current) => editingId
         ? current.map((product) => product.id === editingId ? saved : product).sort((a, b) => a.title.localeCompare(b.title))
         : [...current, saved].sort((a, b) => a.title.localeCompare(b.title)));
-      setFeedback(`${saved.title} saved.`);
-      if (editingId) {
-        setEditingId(saved.id);
-        setForm({
-          title: saved.title,
-          category: saved.category,
-          description: saved.description,
-          details: saved.details,
-          price: String(saved.price_ghs),
-          imageUrls: saved.image_urls?.length ? saved.image_urls : [saved.image_url],
-          active: saved.active,
-          priceConfirmed: saved.price_confirmed,
-        });
-      } else {
-        setForm(emptyForm);
-      }
+      setListFeedback(`${saved.title} ${editingId ? "updated" : "added"}.`);
+      setEditingId(null);
+      setForm(emptyForm);
+      setIsFormOpen(false);
       if (fileRef.current) fileRef.current.value = "";
       setSelectedImageNames([]);
     } catch (cause) {
@@ -200,6 +216,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
       if (editingId === product.id) {
         setEditingId(null);
         setForm(emptyForm);
+        setIsFormOpen(false);
         setSelectedImageNames([]);
         if (fileRef.current) fileRef.current.value = "";
       }
@@ -211,83 +228,100 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
   }
 
   return (
-    <div className={`${styles.layout} ${readOnly ? styles.readOnly : ""}`}>
+    <div className={styles.layout}>
       {readOnly && <p className={styles.previewNotice}>Read-only preview: these are sample products. Editing and uploads are disabled.</p>}
-      {!readOnly && <form ref={formRef} onSubmit={submit} className={styles.form}>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand-signal">{editingId ? "Edit product" : "New product"}</p>
-            <h2 className="mt-1 font-display text-xl font-semibold text-brand-deep">{editingId ? form.title : "Add a product"}</h2>
-          </div>
-          {editingId && <button type="button" onClick={startNew} className="inline-flex items-center gap-1 rounded-full border border-brand/15 px-3 py-2 text-xs font-semibold"><X size={14} /> New</button>}
-        </div>
+      {isFormOpen && !readOnly && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-brand-deep/65 p-3 backdrop-blur-sm sm:p-6"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeForm();
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="product-form-title"
+            className="glass max-h-[calc(100vh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-3xl p-4 shadow-2xl sm:max-h-[calc(100vh-3rem)] sm:p-6"
+          >
+            <form onSubmit={submit} className={styles.form}>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-brand-signal">{editingId ? "Edit product" : "New product"}</p>
+                  <h2 id="product-form-title" className="mt-1 font-display text-xl font-semibold text-brand-deep">{editingId ? form.title : "Add a product"}</h2>
+                </div>
+                <button type="button" onClick={closeForm} disabled={busy} aria-label="Close product form" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/80 text-brand-deep transition hover:bg-white disabled:opacity-50">
+                  <X size={18} />
+                </button>
+              </div>
 
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Product name
-            <input value={form.title} onChange={(event) => setField("title", event.target.value)} maxLength={120} required className="admin-input" />
-          </label>
-          <label className="text-sm font-semibold text-brand-deep">Category
-            <input value={form.category} onChange={(event) => setField("category", event.target.value)} maxLength={80} required className="admin-input" />
-          </label>
-          <label className="text-sm font-semibold text-brand-deep">Price (GHS)
-            <input type="number" step="0.01" min="0.01" value={form.price} onChange={(event) => {
-              const value = event.target.value;
-              setForm((current) => ({ ...current, price: value, priceConfirmed: current.price === value ? current.priceConfirmed : false }));
-            }} required className="admin-input" />
-          </label>
-          <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Short description
-            <textarea value={form.description} onChange={(event) => setField("description", event.target.value)} maxLength={1000} rows={2} className="admin-input" />
-          </label>
-          <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Product details
-            <textarea value={form.details} onChange={(event) => setField("details", event.target.value)} maxLength={4000} rows={3} className="admin-input" />
-          </label>
-          <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Product images (up to 4)
-            <span className={styles.uploadRow}>
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                multiple
-                aria-label="Choose up to four product images"
-                tabIndex={-1}
-                className={styles.fileInput}
-                onChange={(event) => {
-                  const files = Array.from(event.target.files ?? []);
-                  if (files.length > 4) {
-                    event.target.value = "";
-                    setSelectedImageNames([]);
-                    setError("Choose no more than four product images.");
-                    return;
-                  }
-                  setSelectedImageNames(files.map((file) => file.name));
-                  setError("");
-                }}
-              />
-              <button type="button" onClick={() => fileRef.current?.click()} className={styles.uploadButton}>
-                <Upload size={15} /> Upload images
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Product name
+                  <input autoFocus value={form.title} onChange={(event) => setField("title", event.target.value)} maxLength={120} required className="admin-input" />
+                </label>
+                <label className="text-sm font-semibold text-brand-deep">Category
+                  <input value={form.category} onChange={(event) => setField("category", event.target.value)} maxLength={80} required className="admin-input" />
+                </label>
+                <label className="text-sm font-semibold text-brand-deep">Price (GHS)
+                  <input type="number" step="0.01" min="0.01" value={form.price} onChange={(event) => {
+                    const value = event.target.value;
+                    setForm((current) => ({ ...current, price: value, priceConfirmed: current.price === value ? current.priceConfirmed : false }));
+                  }} required className="admin-input" />
+                </label>
+                <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Short description
+                  <textarea value={form.description} onChange={(event) => setField("description", event.target.value)} maxLength={1000} rows={2} className="admin-input" />
+                </label>
+                <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Product details
+                  <textarea value={form.details} onChange={(event) => setField("details", event.target.value)} maxLength={4000} rows={3} className="admin-input" />
+                </label>
+                <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Product images (up to 4)
+                  <span className={styles.uploadRow}>
+                    <input
+                      ref={fileRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      multiple
+                      aria-label="Choose up to four product images"
+                      tabIndex={-1}
+                      className={styles.fileInput}
+                      onChange={(event) => {
+                        const files = Array.from(event.target.files ?? []);
+                        if (files.length > 4) {
+                          event.target.value = "";
+                          setSelectedImageNames([]);
+                          setError("Choose no more than four product images.");
+                          return;
+                        }
+                        setSelectedImageNames(files.map((file) => file.name));
+                        setError("");
+                      }}
+                    />
+                    <button type="button" onClick={() => fileRef.current?.click()} className={styles.uploadButton}>
+                      <Upload size={15} /> Upload images
+                    </button>
+                    <span className={styles.uploadName}>
+                      {selectedImageNames.length > 0
+                        ? selectedImageNames.join(", ")
+                        : editingId
+                          ? `${form.imageUrls.length} current image${form.imageUrls.length === 1 ? "" : "s"}`
+                          : "No images selected"}
+                    </span>
+                  </span>
+                  <span className="mt-1 block text-xs font-normal text-brand-ink/50">JPG, PNG or WebP, up to 5 MB each. Selecting new files replaces the current image set.</span>
+                </label>
+                <div className="flex flex-col justify-center gap-3">
+                  <label className="flex items-center gap-2 text-sm text-brand-ink/75"><input type="checkbox" checked={form.active} onChange={(event) => setField("active", event.target.checked)} /> Available in shop</label>
+                  <label className="flex items-start gap-2 text-sm text-brand-ink/75"><input type="checkbox" checked={form.priceConfirmed} onChange={(event) => setField("priceConfirmed", event.target.checked)} className="mt-1" /> I confirm this price is correct for payment</label>
+                </div>
+              </div>
+
+              {error && <p role="alert" className="mt-4 rounded-xl border border-red-500/30 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+              <button type="submit" disabled={busy} className="btn-primary mt-5 w-full disabled:opacity-60">
+                {busy ? <><LoaderCircle size={16} className="animate-spin" /> Saving...</> : <><Save size={16} /> Save product</>}
               </button>
-              <span className={styles.uploadName}>
-                {selectedImageNames.length > 0
-                  ? selectedImageNames.join(", ")
-                  : editingId
-                    ? `${form.imageUrls.length} current image${form.imageUrls.length === 1 ? "" : "s"}`
-                    : "No images selected"}
-              </span>
-            </span>
-            <span className="mt-1 block text-xs font-normal text-brand-ink/50">JPG, PNG or WebP, up to 5 MB each. Selecting new files replaces the current image set.</span>
-          </label>
-          <div className="flex flex-col justify-center gap-3">
-            <label className="flex items-center gap-2 text-sm text-brand-ink/75"><input type="checkbox" checked={form.active} onChange={(event) => setField("active", event.target.checked)} /> Available in shop</label>
-            <label className="flex items-start gap-2 text-sm text-brand-ink/75"><input type="checkbox" checked={form.priceConfirmed} onChange={(event) => setField("priceConfirmed", event.target.checked)} className="mt-1" /> I confirm this price is correct for payment</label>
-          </div>
+            </form>
+          </section>
         </div>
-
-        {error && <p role="alert" className="mt-4 rounded-xl border border-red-500/30 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-        {feedback && <p role="status" className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-50 p-3 text-sm text-emerald-800">{feedback}</p>}
-        <button type="submit" disabled={busy} className="btn-primary mt-5 w-full disabled:opacity-60">
-          {busy ? <><LoaderCircle size={16} className="animate-spin" /> Saving...</> : <><Save size={16} /> Save product</>}
-        </button>
-      </form>}
+      )}
 
       <section className={styles.productList}>
         <div className="flex items-center justify-between">
@@ -359,7 +393,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
               </article>
             );
           })}
-          {products.length === 0 && <p className="glass rounded-2xl p-5 text-sm text-brand-ink/60">No products yet. Add your first product using the form.</p>}
+          {products.length === 0 && <p className="glass rounded-2xl p-5 text-sm text-brand-ink/60">No products yet. Select “Add product” to create your first listing.</p>}
         </div>
         <p className="text-xs leading-relaxed text-brand-ink/55">Payments are enabled only for products you mark as active and price-confirmed. Uploads require Supabase Storage to be configured.</p>
       </section>

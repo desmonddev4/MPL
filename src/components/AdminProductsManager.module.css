@@ -1,14 +1,9 @@
 .layout {
-  display: grid;
-  align-items: start;
-  gap: 1.5rem;
-}
-
-.readOnly {
-  grid-template-columns: minmax(0, 1fr);
+  display: block;
 }
 
 .previewNotice {
+  margin-bottom: 1.5rem;
   border: 1px solid rgba(180, 83, 9, 0.18);
   border-radius: 0.9rem;
   background: #fff7ed;
@@ -320,15 +315,5 @@
 
   .product {
     padding: 1rem;
-  }
-}
-
-@media (min-width: 1280px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr) minmax(18.75rem, 0.8fr);
-  }
-
-  .layout.readOnly {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
