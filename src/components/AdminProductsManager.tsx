@@ -15,7 +15,6 @@ type AdminProduct = {
   price_ghs: number;
   image_url: string;
   image_urls?: string[];
-  image_alt: string;
   active: boolean;
   price_confirmed: boolean;
 };
@@ -27,7 +26,6 @@ type ProductForm = {
   details: string;
   price: string;
   imageUrls: string[];
-  imageAlt: string;
   active: boolean;
   priceConfirmed: boolean;
 };
@@ -39,7 +37,6 @@ const emptyForm: ProductForm = {
   details: "",
   price: "",
   imageUrls: [],
-  imageAlt: "",
   active: true,
   priceConfirmed: false,
 };
@@ -74,7 +71,6 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
       details: product.details,
       price: String(product.price_ghs),
       imageUrls: product.image_urls?.length ? product.image_urls : [product.image_url],
-      imageAlt: product.image_alt,
       active: product.active,
       priceConfirmed: product.price_confirmed,
     });
@@ -135,7 +131,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
         price,
         imageUrl: imageUrls[0],
         imageUrls,
-        imageAlt: form.imageAlt,
+        imageAlt: form.title.trim(),
         active: form.active,
         priceConfirmed: form.priceConfirmed,
       };
@@ -160,7 +156,6 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
         details: saved.details,
         price: String(saved.price_ghs),
         imageUrls: saved.image_urls?.length ? saved.image_urls : [saved.image_url],
-        imageAlt: saved.image_alt,
         active: saved.active,
         priceConfirmed: saved.price_confirmed,
       });
@@ -266,9 +261,6 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
             </span>
             <span className="mt-1 block text-xs font-normal text-brand-ink/50">JPG, PNG or WebP, up to 5 MB each. Selecting new files replaces the current image set.</span>
           </label>
-          <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Image description
-            <input value={form.imageAlt} onChange={(event) => setField("imageAlt", event.target.value)} maxLength={240} className="admin-input" />
-          </label>
           <div className="flex flex-col justify-center gap-3">
             <label className="flex items-center gap-2 text-sm text-brand-ink/75"><input type="checkbox" checked={form.active} onChange={(event) => setField("active", event.target.checked)} /> Available in shop</label>
             <label className="flex items-start gap-2 text-sm text-brand-ink/75"><input type="checkbox" checked={form.priceConfirmed} onChange={(event) => setField("priceConfirmed", event.target.checked)} className="mt-1" /> I confirm this price is correct for payment</label>
@@ -307,7 +299,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
                   <span className={styles.productCategory}>{product.category}</span>
                   <Image
                     src={product.image_url}
-                    alt={product.image_alt || product.title}
+                    alt={product.title}
                     fill
                     priority={index < 2}
                     unoptimized={product.image_url.startsWith("http")}
@@ -331,7 +323,6 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
                   <div id={`product-details-${product.id}`} className={styles.productDetails} hidden={expandedProductId !== product.id}>
                     <p className={styles.detailsLabel}>Product details</p>
                     <p>{product.details || "No additional product details provided."}</p>
-                    {product.image_alt && <p className={styles.imageDescription}>Image: {product.image_alt}</p>}
                   </div>
                   <p className={styles.productStatus}>{product.active ? "Visible in shop" : "Hidden from shop"}</p>
                   <div className={styles.productPrice}>

@@ -228,12 +228,6 @@
   font-weight: 700;
 }
 
-.imageDescription {
-  margin-top: 0.5rem;
-  color: rgba(11, 16, 48, 0.55);
-  font-size: 0.6875rem;
-}
-
 .productStatus {
   align-self: flex-start;
   margin-top: 0.75rem;
