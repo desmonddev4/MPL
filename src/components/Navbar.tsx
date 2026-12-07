@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowRight, Mail, Menu, Phone, ShoppingCart, X } from "lucide-react";
 import { nav, site } from "@/lib/site";
 import { useCart } from "@/components/CartProvider";
+import styles from "./Navbar.module.css";
 
 export default function Navbar() {
   const { itemCount, isCartOpen, openCart } = useCart();
@@ -25,45 +26,43 @@ export default function Navbar() {
   }, [open, isCartOpen]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
-      <div className={`hidden bg-brand-deep text-xs text-white/80 transition-all duration-300 lg:block ${scrolled ? "h-0 overflow-hidden opacity-0" : "h-9 opacity-100"}`}>
-        <div className="container-x flex h-9 items-center justify-between">
+    <header className={styles.header}>
+      <div className={`${styles.topBar} ${scrolled ? styles.topBarCollapsed : ""}`}>
+        <div className={`${styles.container} ${styles.topBarContent}`}>
           <span>{site.address.join(", ")}</span>
-          <div className="flex items-center gap-6">
+          <div className={styles.contactLinks}>
             {site.phones.map((phone) => (
-              <a key={phone.href} href={phone.href} className="flex items-center gap-2 hover:text-white"><Phone size={13} />{phone.label}</a>
+              <a key={phone.href} href={phone.href} className={styles.contactLink}><Phone size={13} />{phone.label}</a>
             ))}
-            <a href={`mailto:${site.email}`} className="flex items-center gap-2 hover:text-white"><Mail size={13} />{site.email}</a>
+            <a href={`mailto:${site.email}`} className={styles.contactLink}><Mail size={13} />{site.email}</a>
           </div>
         </div>
       </div>
 
-      <div className="container-x pt-3">
+      <div className={`${styles.container} ${styles.navContainer}`}>
         <nav
           aria-label="Main"
-          className={`glass flex items-center justify-between rounded-full py-2 pl-2 pr-3 transition-all duration-300 ${scrolled ? "shadow-2xl" : ""}`}
+          className={`${styles.nav} ${scrolled ? styles.navScrolled : ""}`}
         >
-          <Link href="/" aria-label="Micro Products Limited home" className="ml-2 flex shrink-0 flex-col items-center gap-1">
-            <span className="inline-flex w-[140px] items-center justify-center rounded-2xl border border-brand/10 bg-white p-1.5 shadow-md shadow-brand/10 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
-              <Image src="/logo.jpeg" alt="MPL" width={112} height={36} priority className="h-auto w-[112px] rounded-xl" />
+          <Link href="/" aria-label="Micro Products Limited home" className={styles.homeLink}>
+            <span className={styles.logoFrame}>
+              <Image src="/logo.jpeg" alt="MPL" width={112} height={36} priority className={styles.logo} />
             </span>
-            <span className="grid w-[140px] grid-cols-[38%_34%_28%] text-center text-[9px] font-semibold leading-4 text-brand-deep">
+            <span className={styles.logoText}>
               <span>Micro</span>
               <span>Products</span>
               <span>Limited</span>
             </span>
           </Link>
 
-          <ul className="hidden items-center gap-1 lg:flex">
+          <ul className={styles.navLinks}>
             {nav.map((n) => {
               const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
               return (
                 <li key={n.href}>
                   <Link
                     href={n.href}
-                    className={`rounded-full px-4 py-2 text-sm font-medium transition-all duration-300 ${
-                      active ? "bg-brand text-white shadow-lg shadow-brand/30" : "text-brand-ink/75 hover:bg-white/80 hover:text-brand"
-                    }`}
+                    className={`${styles.navLink} ${active ? styles.navLinkActive : styles.navLinkInactive}`}
                   >
                     {n.label}
                   </Link>
@@ -72,19 +71,19 @@ export default function Navbar() {
             })}
           </ul>
 
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={openCart} aria-label={itemCount ? `Open cart with ${itemCount} ${itemCount === 1 ? "item" : "items"}` : "Open cart"} aria-haspopup="dialog" aria-expanded={isCartOpen} className="relative grid h-10 w-10 place-items-center rounded-full text-brand transition hover:bg-white/80">
+          <div className={styles.actions}>
+            <button type="button" onClick={openCart} aria-label={itemCount ? `Open cart with ${itemCount} ${itemCount === 1 ? "item" : "items"}` : "Open cart"} aria-haspopup="dialog" aria-expanded={isCartOpen} className={styles.cartButton}>
               <ShoppingCart size={19} />
-              {itemCount > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[10px] font-semibold text-white">{itemCount > 99 ? "99+" : itemCount}</span>}
+              {itemCount > 0 && <span className={styles.cartBadge}>{itemCount > 99 ? "99+" : itemCount}</span>}
             </button>
-            <Link href="/quote" className="btn-primary hidden !py-2.5 sm:inline-flex">
+            <Link href="/quote" className={`${styles.quoteButton} ${styles.quoteButtonDesktop}`}>
               Request a Quote <ArrowRight size={16} />
             </Link>
             <button
               onClick={() => setOpen(!open)}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
-              className="grid h-10 w-10 place-items-center rounded-full bg-brand text-white lg:hidden"
+              className={styles.menuButton}
             >
               {open ? <X size={19} /> : <Menu size={19} />}
             </button>
@@ -93,15 +92,15 @@ export default function Navbar() {
       </div>
 
       {/* Mobile sheet */}
-      <div className={`fixed inset-0 -z-10 bg-brand-deep/40 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${open ? "opacity-100" : "pointer-events-none opacity-0"}`} onClick={() => setOpen(false)} />
-      <div className={`container-x lg:hidden ${open ? "" : "pointer-events-none"}`}>
-        <div className={`glass mt-2 origin-top rounded-3xl p-3 transition-all duration-300 ${open ? "scale-100 opacity-100" : "scale-95 opacity-0"}`}>
+      <div className={`${styles.mobileOverlay} ${open ? styles.mobileOverlayVisible : ""}`} onClick={() => setOpen(false)} />
+      <div className={`${styles.container} ${styles.mobileSheet} ${open ? styles.mobileSheetOpen : ""}`}>
+        <div className={`${styles.mobilePanel} ${open ? styles.mobilePanelOpen : ""}`}>
           {nav.map((n) => (
-            <Link key={n.href} href={n.href} className="flex items-center justify-between rounded-2xl px-4 py-3.5 text-base font-medium text-brand-ink hover:bg-white/80">
-              {n.label}<ArrowRight size={16} className="text-brand/60" />
+            <Link key={n.href} href={n.href} className={styles.mobileLink}>
+              {n.label}<ArrowRight size={16} />
             </Link>
           ))}
-          <Link href="/quote" className="btn-primary mt-2 w-full">Request a Quote</Link>
+          <Link href="/quote" className={`${styles.quoteButton} ${styles.quoteButtonMobile}`}>Request a Quote</Link>
         </div>
       </div>
     </header>
