@@ -121,7 +121,7 @@
   position: relative;
   height: 1em;
   color: #050a5e;
-  font-size: 7px;
+  font-size: 8px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0;
@@ -352,7 +352,7 @@
   }
 
   .wordmark {
-    font-size: 7.5px;
+    font-size: 9px;
   }
 }
 
