@@ -1,13 +1,21 @@
 import type { Metadata } from "next";
-import { Sora, DM_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import ScrollReveal from "@/components/ScrollReveal";
 import { CartProvider } from "@/components/CartProvider";
 import SiteChrome from "@/components/SiteChrome";
 import { ToastProvider } from "@/components/ToastProvider";
 
-const display = Sora({ subsets: ["latin"], variable: "--font-display", weight: ["500", "600", "700"] });
-const body = DM_Sans({ subsets: ["latin"], variable: "--font-body" });
+const display = localFont({
+  src: "./fonts/sora-latin.woff2",
+  variable: "--font-display",
+  weight: "500 700",
+});
+const body = localFont({
+  src: "./fonts/dm-sans-latin.woff2",
+  variable: "--font-body",
+  weight: "100 1000",
+});
 
 export const metadata: Metadata = {
   title: { default: "Micro Product (GH) Limited | IT, Networking, CCTV & Telecommunications", template: "%s | Micro Product (GH) Limited" },
