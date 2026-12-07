@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getProductImagePresentation, products as fallbackProducts, type Product } from "@/lib/content";
+import type { Product } from "@/lib/content";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase/admin";
 
 export type ProductRecord = {
@@ -29,12 +29,11 @@ export function mapProduct(row: ProductRecord): Product {
     details: row.details,
     priceGhs: Number(row.price_ghs),
     priceConfirmed: row.price_confirmed,
-    ...getProductImagePresentation(row.id),
   };
 }
 
 export async function getStoreProducts(options: { includeInactive?: boolean } = {}): Promise<Product[]> {
-  if (!isSupabaseConfigured()) return fallbackProducts;
+  if (!isSupabaseConfigured()) return [];
   let query = getSupabaseAdmin().from("products").select("*").order("title");
   if (!options.includeInactive) query = query.eq("active", true);
   const { data, error } = await query;

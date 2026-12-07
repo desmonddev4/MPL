@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { Eye, EyeOff, LoaderCircle, Pencil, Plus, Save, Trash2, Upload, X } from "lucide-react";
-import { formatPrice, getProductImagePresentation } from "@/lib/content";
+import { formatPrice } from "@/lib/content";
 import styles from "./AdminProductsManager.module.css";
 
 type AdminProduct = {
@@ -272,16 +272,8 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
         {listFeedback && <p role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-50 p-3 text-sm text-emerald-800">{listFeedback}</p>}
         <div className={styles.productGrid}>
           {products.map((product, index) => {
-            const presentation = getProductImagePresentation(product.id);
-            const isPhoto = readOnly || presentation.photo;
-            const mediaClass = presentation.originalBackground
-              ? styles.productMediaOriginal
-              : isPhoto
-                ? styles.productMediaPhoto
-                : styles.productMediaDefault;
-            const imageClass = presentation.originalBackground || isPhoto
-              ? styles.productImageCover
-              : styles.productImageContain;
+            const mediaClass = readOnly ? styles.productMediaPhoto : styles.productMediaDefault;
+            const imageClass = readOnly ? styles.productImageCover : styles.productImageContain;
 
             return (
               <article key={product.id} className={`${styles.product} ${product.active ? "" : styles.productHidden}`}>

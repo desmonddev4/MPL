@@ -134,9 +134,11 @@ export default function ShopCatalog({ products }: { products: Product[] }) {
         </div>
       ) : (
         <div className="glass mt-8 rounded-3xl px-6 py-14 text-center">
-          <h2 className="font-display text-xl font-semibold text-brand-deep">No products found</h2>
-          <p className="mt-2 text-sm text-brand-ink/65">Try another search or choose a different category.</p>
-          <button type="button" onClick={() => { setQuery(""); setCategory("All categories"); }} className="btn-glass mt-5">Clear filters</button>
+          <h2 className="font-display text-xl font-semibold text-brand-deep">{products.length === 0 ? "Products coming soon" : "No products found"}</h2>
+          <p className="mt-2 text-sm text-brand-ink/65">
+            {products.length === 0 ? "Our team is preparing the product catalog. Please check back soon." : "Try another search or choose a different category."}
+          </p>
+          {products.length > 0 && <button type="button" onClick={() => { setQuery(""); setCategory("All categories"); }} className="btn-glass mt-5">Clear filters</button>}
         </div>
       )}
     </div>
