@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, Users, Wrench } from "lucide-react";
 import { PageHero, SectionHeading } from "@/components/PagePrimitives";
@@ -22,6 +23,21 @@ export default function AboutPage() {
         eyebrow="About Micro Product"
         title="Technology that works for the people behind it."
         description={`Micro Product (GH) Limited has supported Ghanaian businesses with IT and telecommunications solutions since ${site.founded}.`}
+        media={
+          <figure data-scroll-reveal className="group relative mx-auto aspect-[4/3] w-full max-w-[420px] overflow-hidden rounded-[2rem] border border-white/75 bg-brand-deep shadow-xl shadow-brand-deep/10 lg:mx-0">
+            <Image
+              src="/media/Technicians Inspecting Utility Equipment.png"
+              alt="Micro Product technicians inspecting equipment at a customer site"
+              fill
+              sizes="(max-width: 1024px) 100vw, 35vw"
+              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              priority
+            />
+            <figcaption className="absolute bottom-4 left-4 rounded-full border border-white/20 bg-brand-deep/60 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur-md">
+              Our team at work
+            </figcaption>
+          </figure>
+        }
       >
         <Link href="/contact" className="btn-primary">Talk to our team <ArrowRight size={16} /></Link>
       </PageHero>
@@ -50,6 +66,32 @@ export default function AboutPage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="section pt-0">
+        <div className="container-x grid items-stretch gap-5 lg:grid-cols-[.8fr_1.2fr]">
+          <div data-scroll-reveal className="glass flex flex-col justify-center rounded-[2rem] p-7 sm:p-9">
+            <p className="text-xs font-semibold uppercase tracking-[.16em] text-brand-signal">On site</p>
+            <h2 className="mt-3 font-display text-2xl font-semibold leading-tight text-brand-deep sm:text-3xl">
+              Practical expertise, from installation to ongoing support.
+            </h2>
+            <p className="mt-4 leading-relaxed text-brand-ink/70">
+              Our team works directly with customers to install, maintain and support the systems that keep their workplaces connected.
+            </p>
+          </div>
+          <figure data-scroll-reveal className="group relative min-h-64 overflow-hidden rounded-[2rem] border border-white/75 bg-brand-deep shadow-xl shadow-brand-deep/10 sm:min-h-[350px]">
+            <Image
+              src="/media/Network Rack Maintenance Team.png"
+              alt="Micro Product technicians installing and maintaining network rack equipment"
+              fill
+              sizes="(max-width: 1024px) 100vw, 55vw"
+              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+            <figcaption className="absolute bottom-4 left-4 rounded-full border border-white/20 bg-brand-deep/60 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur-md">
+              Network installation and maintenance
+            </figcaption>
+          </figure>
         </div>
       </section>
 

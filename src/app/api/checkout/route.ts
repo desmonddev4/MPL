@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { initiatePaystackCheckout } from "@/lib/paystack";
+import { GHANA_REGIONS } from "@/lib/delivery-regions";
 import { normalizeGhanaPhone, isRecord } from "@/lib/order-utils";
 import { sendOrderNotification } from "@/lib/notifications";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase/admin";
@@ -37,6 +38,9 @@ export async function POST(request: Request) {
     !validText(payload.addressLine, 240) || !validText(payload.city, 100) ||
     !validText(payload.region, 100)) {
     return NextResponse.json({ error: "Complete the required contact and delivery fields." }, { status: 400 });
+  }
+  if (!GHANA_REGIONS.some((region) => region === payload.region)) {
+    return NextResponse.json({ error: "Select a valid Ghanaian delivery region." }, { status: 400 });
   }
 
   if (payload.deliveryNotes !== undefined && typeof payload.deliveryNotes !== "string") {
@@ -88,18 +92,30 @@ export async function POST(request: Request) {
       error: "The store still has sample prices. The owner must confirm product prices before checkout can accept payment.",
     }, { status: 409 });
   }
+
+  const { data: deliveryFee, error: deliveryFeeError } = await supabase
+    .from("delivery_fees")
+    .select("fee_ghs")
+    .eq("region", payload.region)
+    .maybeSingle();
+  if (deliveryFeeError) {
+    console.error("Could not load delivery fee for checkout.", deliveryFeeError);
+    return NextResponse.json({ error: "Delivery fees could not be verified. Please try again." }, { status: 500 });
+  }
+  if (!deliveryFee || deliveryFee.fee_ghs === null) {
+    return NextResponse.json({
+      error: "Delivery is not yet configured for this region. Please contact us before placing your order.",
+    }, { status: 409 });
+  }
+
   const centsFor = (value: number | string) => Math.round(Number(value) * 100);
+  const deliveryFeeCents = centsFor(deliveryFee.fee_ghs);
   const subtotalCents = lines.reduce((sum, line) => {
     const product = productById.get(line.productId)!;
     return sum + centsFor(product.price_ghs) * line.quantity;
   }, 0);
-  const deliveryFee = Number(process.env.DELIVERY_FEE_GHS ?? "0");
-  if (!Number.isFinite(deliveryFee) || deliveryFee < 0) {
-    return NextResponse.json({ error: "The delivery fee configuration is invalid." }, { status: 500 });
-  }
-  const deliveryFeeCents = Math.round(deliveryFee * 100);
   if (!Number.isSafeInteger(subtotalCents) || !Number.isSafeInteger(deliveryFeeCents) ||
-    subtotalCents <= 0 || !Number.isSafeInteger(subtotalCents + deliveryFeeCents)) {
+    deliveryFeeCents < 0 || subtotalCents <= 0 || !Number.isSafeInteger(subtotalCents + deliveryFeeCents)) {
     return NextResponse.json({ error: "The order amount is outside the supported range." }, { status: 400 });
   }
   const subtotal = subtotalCents / 100;

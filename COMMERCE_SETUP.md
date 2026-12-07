@@ -5,11 +5,11 @@ The store uses Supabase for its product/order database, owner authentication and
 ## 1. Configure Supabase
 
 1. Create a Supabase project and open its SQL Editor.
-2. Run [`supabase/migrations/20261205083300_commerce.sql`](./supabase/migrations/20261205083300_commerce.sql), [`supabase/migrations/20261206150000_customer_order_confirmation_sms.sql`](./supabase/migrations/20261206150000_customer_order_confirmation_sms.sql), and [`supabase/migrations/20261207073800_service_role_table_grants.sql`](./supabase/migrations/20261207073800_service_role_table_grants.sql), in that order. Then run [`supabase/seed.sql`](./supabase/seed.sql).
+2. Run [`supabase/migrations/20261205083300_commerce.sql`](./supabase/migrations/20261205083300_commerce.sql), [`supabase/migrations/20261206150000_customer_order_confirmation_sms.sql`](./supabase/migrations/20261206150000_customer_order_confirmation_sms.sql), [`supabase/migrations/20261207073800_service_role_table_grants.sql`](./supabase/migrations/20261207073800_service_role_table_grants.sql), and [`supabase/migrations/20261207112000_region_delivery_fees.sql`](./supabase/migrations/20261207112000_region_delivery_fees.sql), in that order. Then run [`supabase/seed.sql`](./supabase/seed.sql).
 3. In Supabase Authentication, create the owner's user account. Its email must match `ADMIN_EMAIL`.
 4. Copy the project URL, publishable/public key and secret key from the Supabase project settings into `.env.local`. In this app's template, the publishable key goes in `NEXT_PUBLIC_SUPABASE_ANON_KEY` and the secret key goes in `SUPABASE_SERVICE_ROLE_KEY`. Never expose or commit the secret key.
 
-The migrations create products, orders, order items, SMS notification records, product image storage, row-level security policies, payment reconciliation support, and the table permissions required by the server-side service role. The seeded catalog prices are examples and are deliberately marked unconfirmed. Edit each real price and explicitly confirm it in **Admin → Products** before customers can pay for it.
+The migrations create products, orders, order items, regional delivery fee settings, SMS notification records, product image storage, row-level security policies, payment reconciliation support, and the table permissions required by the server-side service role. After applying the regional fee migration, configure rates in **Admin → Delivery fees**. A blank rate keeps checkout unavailable for that region; set `0.00` only if delivery there is free. The seeded catalog prices are examples and are deliberately marked unconfirmed. Edit each real price and explicitly confirm it in **Admin → Products** before customers can pay for it.
 
 ## 2. Configure Paystack payments
 
@@ -39,7 +39,7 @@ Copy `.env.local.example` to `.env.local`, then replace every placeholder:
 - `PAYSTACK_SECRET_KEY`: Paystack test or live secret key; never expose it to the browser.
 - `SMS_PROVIDER`: remains `unconfigured` until its adapter is implemented.
 - `ORDER_NOTIFICATION_PHONE`: owner notification destination, in Ghana international format.
-- `DELIVERY_FEE_GHS`: optional fixed delivery fee included in the payment total; defaults to `0`.
+- Delivery fees are stored per region in Supabase and managed in **Admin → Delivery fees**; they are not environment variables.
 - Provider-specific SMS credentials: add only after selecting the provider, using the provider's server-side variable names.
 
 Restart the Next.js server after changing environment variables.
@@ -52,7 +52,7 @@ Restart the Next.js server after changing environment variables.
 - The intended SMS flow notifies the owner when a new order is recorded, confirms an order to the customer after Paystack verifies payment, and sends a delivery SMS when an authorized owner marks the order delivered. The delivery SMS includes the recorded vehicle registration and driver's phone number. These messages will not send until an SMS provider adapter and credentials are configured.
 - SMS attempts are recorded per order so duplicate payment callbacks do not create duplicate customer messages. Failed owner SMS can be retried from the admin order list. Customer SMS failures are visible in the admin order list.
 - Fulfillment progresses from **Paid → Processing → Out for delivery → Delivered**. Delivery requires a vehicle registration and driver phone.
-- Product availability can be toggled in the dashboard. Automatic stock reservation/tracking, variable delivery zones, refunds and multi-user staff roles are not included.
+- Product availability can be toggled in the dashboard. Delivery fees are configured per Ghana region; unconfigured regions cannot proceed to payment. Automatic stock reservation/tracking, refunds and multi-user staff roles are not included.
 
 Run the app with `npm run dev`, then sign in at `/admin/login`.
 
@@ -71,7 +71,7 @@ Before deploying:
 3. Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `ADMIN_EMAIL` in the hosting provider. Only the URL and publishable key belong in `NEXT_PUBLIC_*`; the service role/secret key must remain server-only.
 4. Configure `PAYSTACK_SECRET_KEY` with a live secret key only when ready to accept real payments. The local example uses a test-key placeholder. Keep staging on a test key.
 5. Add the production webhook URL `https://your-domain.example/api/payments/paystack/webhook` in the matching Paystack environment. Use the same environment's secret key for initialization, verification, and webhook signature validation.
-6. Confirm all products are active and their prices are confirmed in **Admin → Products**, and set `DELIVERY_FEE_GHS` to the actual fee policy.
+6. Confirm all products are active and their prices are confirmed in **Admin → Products**, then configure the delivery rate for every region you serve in **Admin → Delivery fees**.
 7. Ensure the owner account exists in Supabase Auth and its email matches `ADMIN_EMAIL`. After deployment, sign in at `/admin/login` and confirm dashboard data loads.
 8. Run a complete test-key order on a public staging deployment and verify Paystack redirects back, the webhook is accepted, the order becomes paid only after server-side verification, and order tracking shows the correct result. Do not use a live charge as a health check.
 

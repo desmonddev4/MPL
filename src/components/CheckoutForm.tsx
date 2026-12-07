@@ -1,32 +1,60 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, LoaderCircle, ShieldCheck } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
 import { formatPrice } from "@/lib/content";
+import { GHANA_REGIONS, type DeliveryFeeRecord } from "@/lib/delivery-regions";
 import { useStoreProducts } from "@/lib/useStoreProducts";
-
-const regions = [
-  "Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East",
-  "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North",
-];
 
 export default function CheckoutForm() {
   const { items, hydrated } = useCart();
   const { products, loading: loadingProducts, error: loadError } = useStoreProducts();
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [deliveryFees, setDeliveryFees] = useState<DeliveryFeeRecord[]>([]);
+  const [loadingDeliveryFees, setLoadingDeliveryFees] = useState(true);
+  const [deliveryFeeError, setDeliveryFeeError] = useState("");
+  const [selectedRegion, setSelectedRegion] = useState("");
   const cartLines = useMemo(() => items.flatMap((item) => {
     const product = products.find((entry) => entry.id === item.productId);
     return product ? [{ ...item, product }] : [];
   }), [items, products]);
   const subtotal = cartLines.reduce((sum, item) => sum + item.product.priceGhs * item.quantity, 0);
   const allPricesConfirmed = cartLines.length > 0 && cartLines.every(({ product }) => product.priceConfirmed);
+  const selectedDeliveryFee = deliveryFees.find((fee) => fee.region === selectedRegion)?.feeGhs ?? null;
+  const deliveryFeeConfigured = selectedDeliveryFee !== null;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadDeliveryFees() {
+      try {
+        const response = await fetch("/api/delivery-fees", { cache: "no-store", signal: controller.signal });
+        const result = await response.json() as { fees?: DeliveryFeeRecord[]; error?: string };
+        if (!response.ok || !Array.isArray(result.fees)) {
+          throw new Error(result.error || "Delivery fees could not be loaded.");
+        }
+        setDeliveryFees(result.fees);
+      } catch (cause) {
+        if (cause instanceof Error && cause.name === "AbortError") return;
+        setDeliveryFeeError(cause instanceof Error ? cause.message : "Delivery fees could not be loaded.");
+      } finally {
+        if (!controller.signal.aborted) setLoadingDeliveryFees(false);
+      }
+    }
+
+    void loadDeliveryFees();
+    return () => controller.abort();
+  }, []);
 
   async function submitCheckout(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    if (!deliveryFeeConfigured) {
+      setError("Select a region with a configured delivery fee before continuing.");
+      return;
+    }
     setSubmitting(true);
     const formData = new FormData(event.currentTarget);
     const body = {
@@ -58,7 +86,7 @@ export default function CheckoutForm() {
     }
   }
 
-  if (!hydrated || loadingProducts) {
+  if (!hydrated || loadingProducts || loadingDeliveryFees) {
     return <p className="glass rounded-2xl p-8 text-center text-sm text-brand-ink/65">Loading checkout...</p>;
   }
 
@@ -99,9 +127,23 @@ export default function CheckoutForm() {
             <input name="city" autoComplete="address-level2" maxLength={100} required className="mt-1.5 w-full rounded-xl border border-brand/15 bg-white px-3 py-2.5 font-normal outline-none focus:border-brand/50" />
           </label>
           <label className="text-sm font-semibold text-brand-deep">Region
-            <select name="region" autoComplete="address-level1" required defaultValue="" className="mt-1.5 w-full rounded-xl border border-brand/15 bg-white px-3 py-2.5 font-normal outline-none focus:border-brand/50">
+            <select
+              name="region"
+              autoComplete="address-level1"
+              required
+              value={selectedRegion}
+              onChange={(event) => setSelectedRegion(event.target.value)}
+              className="mt-1.5 w-full rounded-xl border border-brand/15 bg-white px-3 py-2.5 font-normal outline-none focus:border-brand/50"
+            >
               <option value="" disabled>Select region</option>
-              {regions.map((region) => <option key={region} value={region}>{region}</option>)}
+              {GHANA_REGIONS.map((region) => {
+                const fee = deliveryFees.find((item) => item.region === region)?.feeGhs ?? null;
+                return (
+                  <option key={region} value={region} disabled={fee === null}>
+                    {fee === null ? `${region} — delivery unavailable` : `${region} — ${formatPrice(fee)}`}
+                  </option>
+                );
+              })}
             </select>
           </label>
           <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Delivery instructions <span className="font-normal text-brand-ink/50">(optional)</span>
@@ -114,9 +156,15 @@ export default function CheckoutForm() {
         </div>
 
         {error && <p role="alert" className="mt-4 rounded-xl border border-red-500/30 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+        {deliveryFeeError && <p role="alert" className="mt-4 rounded-xl border border-red-500/30 bg-red-50 p-3 text-sm text-red-800">{deliveryFeeError}</p>}
+        {deliveryFees.length > 0 && deliveryFees.every((fee) => fee.feeGhs === null) && (
+          <p role="alert" className="mt-4 rounded-xl border border-amber-500/30 bg-amber-50 p-3 text-sm text-amber-900">
+            Delivery rates are not set yet. Please contact us while we prepare delivery for your region.
+          </p>
+        )}
         {!allPricesConfirmed && <p role="alert" className="mt-4 rounded-xl border border-amber-500/30 bg-amber-50 p-3 text-sm text-amber-900">Payment is disabled until the owner confirms the prices of every product in your cart.</p>}
 
-        <button type="submit" disabled={submitting || !allPricesConfirmed} className="btn-primary mt-5 w-full disabled:cursor-not-allowed disabled:opacity-50">
+        <button type="submit" disabled={submitting || !allPricesConfirmed || !deliveryFeeConfigured} className="btn-primary mt-5 w-full disabled:cursor-not-allowed disabled:opacity-50">
           {submitting ? <><LoaderCircle size={16} className="animate-spin" /> Connecting to secure checkout...</> : <>Continue to payment <ArrowRight size={16} /></>}
         </button>
         <p className="mt-3 flex items-center justify-center gap-2 text-xs text-brand-ink/55"><ShieldCheck size={14} /> Payment details are entered on Paystack&apos;s secure checkout page.</p>
@@ -136,7 +184,19 @@ export default function CheckoutForm() {
           <span className="text-brand-ink/65">Subtotal</span>
           <strong className="font-display text-lg text-brand-deep">{formatPrice(subtotal)}</strong>
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-brand-ink/55">Any configured delivery fee is included in the amount shown on Paystack before you pay.</p>
+        <div className="mt-3 flex justify-between gap-4 text-sm">
+          <span className="text-brand-ink/65">Delivery fee</span>
+          <strong className="text-brand-deep">
+            {selectedDeliveryFee === null ? "Select a region" : formatPrice(selectedDeliveryFee)}
+          </strong>
+        </div>
+        <div className="mt-4 flex justify-between border-t border-brand/10 pt-4 text-sm">
+          <span className="text-brand-ink/65">Total</span>
+          <strong className="font-display text-lg text-brand-deep">
+            {selectedDeliveryFee === null ? "—" : formatPrice(subtotal + selectedDeliveryFee)}
+          </strong>
+        </div>
+        <p className="mt-3 text-xs leading-relaxed text-brand-ink/55">The regional delivery fee and final total are shown here and included in the amount sent to Paystack.</p>
       </aside>
     </div>
   );

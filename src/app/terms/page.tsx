@@ -30,7 +30,7 @@ export default function TermsPage() {
           paragraphs: [
             "Prices displayed as indicative or sample prices are not confirmed offers to sell. Online payment is available only for products that the store marks as active and price-confirmed. Availability and final delivery arrangements remain subject to confirmation.",
             "Submitting checkout details creates an order record and starts a payment attempt; it does not mean payment has succeeded. An order is treated as paid only after our server independently verifies the successful Paystack transaction, reference, currency and amount.",
-            "Any delivery fee configured for the order is included in the amount shown by Paystack before payment. Where delivery costs require separate coordination, our team will discuss them with you before arranging delivery.",
+            "The delivery fee for the selected region is included in the amount shown by Paystack before payment. If your region is unavailable at checkout, contact us to confirm delivery availability and pricing.",
           ],
         },
         {
@@ -42,7 +42,7 @@ export default function TermsPage() {
         {
           title: "Order messages",
           paragraphs: [
-            "When checking out, you must agree to receive transactional SMS messages about that order. We send an order confirmation after payment is verified and a delivery update when the order is marked delivered. These messages include the order reference and a link to view its status. The delivery update may also include the vehicle registration and driver's phone number recorded for the order. Message delivery depends on mobile networks and the contact information provided.",
+            "SMS updates are optional at checkout. If you opt in, we may use the phone number provided to send transactional updates about payment and delivery when our SMS service is available. You can place an order without opting in.",
           ],
         },
         {
