@@ -106,14 +106,16 @@ export default function ShopCatalog({ products }: { products: Product[] }) {
             <article key={product.id} data-scroll-reveal className="card group flex flex-col rounded-3xl border border-white bg-white p-3 shadow-xl shadow-brand/10 sm:p-4">
               <div className={`product-media relative aspect-[16/10] w-full ${product.originalBackground ? "bg-white" : product.photo ? "bg-brand-deep" : "bg-gradient-to-br from-brand-mist via-white to-brand-mist"}`}>
                 <span className="absolute left-3 top-3 z-20 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-brand shadow-sm">{product.category}</span>
-                <Image
-                  src={product.image}
-                  alt={product.imageAlt}
-                  fill
-                  unoptimized={product.image.startsWith("http")}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className={`z-10 ${product.originalBackground || product.photo ? "object-cover" : "object-contain"} transition-transform duration-500 group-hover:scale-105`}
-                />
+                <div className="absolute inset-3 z-10 overflow-hidden rounded-2xl border border-brand/10 bg-white shadow-sm">
+                  <Image
+                    src={product.image}
+                    alt={product.imageAlt}
+                    fill
+                    unoptimized={product.image.startsWith("http")}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className={`${product.originalBackground || product.photo ? "object-cover" : "object-contain"} transition-transform duration-500 group-hover:scale-105`}
+                  />
+                </div>
               </div>
               <div className="flex flex-1 flex-col px-1 pb-1 pt-4">
                 <h2 className="font-display text-[17px] font-semibold text-brand-deep">{product.title}</h2>
