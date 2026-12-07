@@ -42,6 +42,18 @@ export async function getStoreProducts(options: { includeInactive?: boolean } = 
   return (data as ProductRecord[]).map(mapProduct);
 }
 
+export async function getLatestStoreProducts(): Promise<Product[]> {
+  if (!isSupabaseConfigured()) return [];
+  const { data, error } = await getSupabaseAdmin()
+    .from("products")
+    .select("*")
+    .eq("active", true)
+    .order("created_at", { ascending: false })
+    .limit(6);
+  if (error) throw new Error(`Unable to load homepage products: ${error.message}`);
+  return (data as ProductRecord[]).map(mapProduct);
+}
+
 export async function getProductRecord(id: string) {
   if (!isSupabaseConfigured()) return null;
   const { data, error } = await getSupabaseAdmin()
