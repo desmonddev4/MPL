@@ -24,9 +24,11 @@ function parseFee(value: string) {
 export default function AdminDeliveryFees({
   initialFees,
   readOnly = false,
+  loadError = null,
 }: {
   initialFees: DeliveryFeeRecord[];
   readOnly?: boolean;
+  loadError?: string | null;
 }) {
   const [values, setValues] = useState(() => getFeeValues(initialFees));
   const [busy, setBusy] = useState(false);
@@ -77,52 +79,58 @@ export default function AdminDeliveryFees({
         enter 0.00 if delivery is free. Existing orders keep the fee they were charged.
       </p>
 
-      <fieldset disabled={readOnly || busy} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <legend className="sr-only">Delivery fees by region</legend>
-        {GHANA_REGIONS.map((region) => {
-          const value = values[region];
-          const fee = parseFee(value);
-          const inputId = `delivery-fee-${region.toLowerCase().replace(/\s+/g, "-")}`;
+      {loadError ? (
+        <p role="alert" className="rounded-xl border border-red-500/30 bg-red-50 p-4 text-sm leading-relaxed text-red-800">{loadError}</p>
+      ) : (
+        <>
+          <fieldset disabled={readOnly || busy} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <legend className="sr-only">Delivery fees by region</legend>
+            {GHANA_REGIONS.map((region) => {
+              const value = values[region];
+              const fee = parseFee(value);
+              const inputId = `delivery-fee-${region.toLowerCase().replace(/\s+/g, "-")}`;
 
-          return (
-            <label key={region} htmlFor={inputId} className="rounded-2xl border border-brand/10 bg-white/70 p-4">
-              <span className="block text-sm font-semibold text-brand-deep">{region}</span>
-              <span className="relative mt-2 block">
-                <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-medium text-brand-ink/45">GH₵</span>
-                <input
-                  id={inputId}
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  inputMode="decimal"
-                  value={value}
-                  onChange={(event) => {
-                    setValues((current) => ({ ...current, [region]: event.target.value }));
-                    setError("");
-                    setFeedback("");
-                  }}
-                  placeholder="Not set"
-                  aria-describedby={`${inputId}-status`}
-                  className="w-full rounded-xl border border-brand/15 bg-white py-2.5 pl-14 pr-3 text-sm text-brand-deep outline-none focus:border-brand/50 disabled:bg-brand-mist/50"
-                />
-              </span>
-              <span id={`${inputId}-status`} className="mt-2 block text-xs text-brand-ink/55">
-                {fee === null ? "Checkout unavailable" : `${formatPrice(fee)} per order`}
-              </span>
-            </label>
-          );
-        })}
-      </fieldset>
+              return (
+                <label key={region} htmlFor={inputId} className="rounded-2xl border border-brand/10 bg-white/70 p-4">
+                  <span className="block text-sm font-semibold text-brand-deep">{region}</span>
+                  <span className="relative mt-2 block">
+                    <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-medium text-brand-ink/45">GH₵</span>
+                    <input
+                      id={inputId}
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      inputMode="decimal"
+                      value={value}
+                      onChange={(event) => {
+                        setValues((current) => ({ ...current, [region]: event.target.value }));
+                        setError("");
+                        setFeedback("");
+                      }}
+                      placeholder="Not set"
+                      aria-describedby={`${inputId}-status`}
+                      className="w-full rounded-xl border border-brand/15 bg-white py-2.5 pl-14 pr-3 text-sm text-brand-deep outline-none focus:border-brand/50 disabled:bg-brand-mist/50"
+                    />
+                  </span>
+                  <span id={`${inputId}-status`} className="mt-2 block text-xs text-brand-ink/55">
+                    {fee === null ? "Checkout unavailable" : `${formatPrice(fee)} per order`}
+                  </span>
+                </label>
+              );
+            })}
+          </fieldset>
 
-      <div className="mt-6 flex flex-col gap-3 border-t border-brand/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-brand-ink/65">{configuredCount} of {GHANA_REGIONS.length} regions configured</p>
-        {!readOnly && (
-          <button type="submit" disabled={busy || hasInvalidValue} className="btn-primary disabled:cursor-not-allowed disabled:opacity-50">
-            {busy ? <><LoaderCircle size={16} className="animate-spin" /> Saving fees...</> : <><Save size={16} /> Save delivery fees</>}
-          </button>
-        )}
-      </div>
-      {hasInvalidValue && <p role="alert" className="mt-4 rounded-xl border border-red-500/30 bg-red-50 p-3 text-sm text-red-800">Use a non-negative amount with up to two decimal places.</p>}
+          <div className="mt-6 flex flex-col gap-3 border-t border-brand/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-brand-ink/65">{configuredCount} of {GHANA_REGIONS.length} regions configured</p>
+            {!readOnly && (
+              <button type="submit" disabled={busy || hasInvalidValue} className="btn-primary disabled:cursor-not-allowed disabled:opacity-50">
+                {busy ? <><LoaderCircle size={16} className="animate-spin" /> Saving fees...</> : <><Save size={16} /> Save delivery fees</>}
+              </button>
+            )}
+          </div>
+          {hasInvalidValue && <p role="alert" className="mt-4 rounded-xl border border-red-500/30 bg-red-50 p-3 text-sm text-red-800">Use a non-negative amount with up to two decimal places.</p>}
+        </>
+      )}
       {error && <p role="alert" className="mt-4 rounded-xl border border-red-500/30 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       {feedback && <p role="status" className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-50 p-3 text-sm text-emerald-800">{feedback}</p>}
     </form>
