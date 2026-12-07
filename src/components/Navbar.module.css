@@ -84,9 +84,9 @@
    "Products" can never run into "Limited".
    Tune --pos-m / --pos-p / --pos-l (distance from the logo's left edge). */
 .brand {
-  --brand-w: 94px;
-  --pos-m: 19%;
-  --pos-p: 51%;
+  --brand-w: 96px;
+  --pos-m: 17%;
+  --pos-p: 50%;
   --pos-l: 86%;
   display: flex;
   flex: 0 0 auto;
@@ -112,9 +112,9 @@
   display: block;
   width: 100%;
   height: auto;
-  /* The JPEG has a white background. Multiply makes white vanish into the
-     glass pill so the mark sits directly on it with no box around it. */
-  mix-blend-mode: multiply;
+  /* Removes the JPEG's white background (filter defined in Navbar.tsx),
+     so the letters sit directly on the glass pill with no box. */
+  filter: url(#mpl-knockout);
 }
 
 .wordmark {
@@ -344,7 +344,7 @@
   }
 
   .brand {
-    --brand-w: 108px;
+    --brand-w: 116px;
   }
 
   .nav {
