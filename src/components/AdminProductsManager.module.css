@@ -87,12 +87,6 @@
   min-width: 0;
 }
 
-.productGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: 1rem;
-}
-
 .productDetails {
   margin-top: 0.65rem;
   border-radius: 0.9rem;

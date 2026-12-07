@@ -337,7 +337,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
         </div>
         {listError && <p role="alert" className="rounded-xl border border-red-500/30 bg-red-50 p-3 text-sm text-red-800">{listError}</p>}
         {listFeedback && <p role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-50 p-3 text-sm text-emerald-800">{listFeedback}</p>}
-        <div className={styles.productGrid}>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {products.map((product, index) => {
             return (
               <article key={product.id} className={`card group flex flex-col rounded-3xl border border-white bg-white p-3 shadow-xl shadow-brand/10 sm:p-4 ${product.active ? "" : styles.productHidden}`}>
