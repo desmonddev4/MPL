@@ -79,19 +79,20 @@
 }
 
 /* ---------- Brand lockup ---------- */
-/* One shared width drives both the logo and the word row, so the
-   columns under M / P / L always line up with the letters above them.
-   Tune --col-m / --col-p / --col-l if a word looks slightly off its letter. */
+/* One shared width drives the logo and the word row. Each word is placed by
+   the CENTRE of its letter (not in equal columns), so a long word like
+   "Products" can never run into "Limited".
+   Tune --pos-m / --pos-p / --pos-l (distance from the logo's left edge). */
 .brand {
-  --brand-w: 92px;
-  --col-m: 38%;
-  --col-p: 34%;
-  --col-l: 28%;
+  --brand-w: 94px;
+  --pos-m: 19%;
+  --pos-p: 51%;
+  --pos-l: 86%;
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
   align-items: stretch;
-  gap: 2px;
+  gap: 1px;
   width: var(--brand-w);
   justify-self: start;
   border-radius: 0.75rem;
@@ -117,23 +118,25 @@
 }
 
 .wordmark {
-  display: grid;
-  grid-template-columns: var(--col-m) var(--col-p) var(--col-l);
+  position: relative;
+  height: 1em;
   color: #050a5e;
-  font-size: 8px;
+  font-size: 7px;
   font-weight: 600;
   line-height: 1;
-  text-align: center;
+  letter-spacing: 0;
   white-space: nowrap;
 }
 
 .wordmark > span {
-  /* let a long word like "Products" overflow evenly both sides of its column
-     instead of pushing the neighbouring words */
-  display: flex;
-  justify-content: center;
-  min-width: 0;
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
 }
+
+.wordmark > span:nth-child(1) { left: var(--pos-m); }
+.wordmark > span:nth-child(2) { left: var(--pos-p); }
+.wordmark > span:nth-child(3) { left: var(--pos-l); }
 
 /* ---------- Links ---------- */
 .navLinks {
@@ -341,7 +344,7 @@
   }
 
   .brand {
-    --brand-w: 100px;
+    --brand-w: 108px;
   }
 
   .nav {
@@ -349,7 +352,7 @@
   }
 
   .wordmark {
-    font-size: 9px;
+    font-size: 7.5px;
   }
 }
 
