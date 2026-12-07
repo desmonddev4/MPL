@@ -60,7 +60,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 4rem;
+  /* Fixed height: the logo can never make the bar taller. */
+  height: 3.5rem;
   /* Wider left padding keeps the logo clear of the pill's curved end;
      the 0.5rem right padding makes the buttons sit concentric with the curve. */
   padding: 0.5rem 0.5rem 0.5rem 1.25rem;
@@ -78,13 +79,22 @@
 }
 
 /* ---------- Brand lockup ---------- */
+/* One shared width drives both the logo and the word row, so the
+   columns under M / P / L always line up with the letters above them.
+   Tune --col-m / --col-p / --col-l if a word looks slightly off its letter. */
 .brand {
+  --brand-w: 92px;
+  --col-m: 38%;
+  --col-p: 34%;
+  --col-l: 28%;
   display: flex;
   flex: 0 0 auto;
-  align-items: center;
-  gap: 0.75rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  width: var(--brand-w);
   justify-self: start;
-  border-radius: 9999px;
+  border-radius: 0.75rem;
   transition: opacity 200ms;
 }
 
@@ -99,34 +109,30 @@
 
 .logo {
   display: block;
-  width: auto;
-  height: 30px;
+  width: 100%;
+  height: auto;
   /* The JPEG has a white background. Multiply makes white vanish into the
      glass pill so the mark sits directly on it with no box around it. */
   mix-blend-mode: multiply;
 }
 
 .wordmark {
-  display: none;
-  flex-direction: column;
-  gap: 1px;
-  padding-left: 0.75rem;
-  border-left: 1px solid rgba(10, 20, 155, 0.18);
+  display: grid;
+  grid-template-columns: var(--col-m) var(--col-p) var(--col-l);
   color: #050a5e;
-  line-height: 1.1;
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
   white-space: nowrap;
 }
 
-.wordmarkMain {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: -0.005em;
-}
-
-.wordmarkSub {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: rgba(10, 20, 155, 0.65);
+.wordmark > span {
+  /* let a long word like "Products" overflow evenly both sides of its column
+     instead of pushing the neighbouring words */
+  display: flex;
+  justify-content: center;
+  min-width: 0;
 }
 
 /* ---------- Links ---------- */
@@ -324,12 +330,6 @@
 }
 
 /* ---------- Breakpoints ---------- */
-@media (min-width: 420px) {
-  .wordmark {
-    display: flex;
-  }
-}
-
 @media (min-width: 640px) {
   .container {
     padding-right: 2rem;
@@ -340,8 +340,16 @@
     display: inline-flex;
   }
 
-  .logo {
-    height: 34px;
+  .brand {
+    --brand-w: 100px;
+  }
+
+  .nav {
+    height: 4rem;
+  }
+
+  .wordmark {
+    font-size: 9px;
   }
 }
 
@@ -365,18 +373,9 @@
   .mobileSheet {
     display: none;
   }
-
-  /* Not enough room for logo + wordmark + 7 links at this width. */
-  .wordmark {
-    display: none;
-  }
 }
 
 @media (min-width: 1280px) {
-  .wordmark {
-    display: flex;
-  }
-
   .navLink {
     padding: 0.5rem 1rem;
   }

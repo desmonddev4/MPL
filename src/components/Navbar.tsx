@@ -44,12 +44,13 @@ export default function Navbar() {
           aria-label="Main"
           className={`${styles.nav} ${scrolled ? styles.navScrolled : ""}`}
         >
-          {/* Brand: logo and wordmark sit side by side on one centre line */}
+          {/* Brand: Micro sits under M, Products under P, Limited under L */}
           <Link href="/" aria-label="Micro Products Limited home" className={styles.brand}>
             <Image src="/logo.jpeg" alt="MPL" width={112} height={36} priority className={styles.logo} />
             <span className={styles.wordmark} aria-hidden="true">
-              <span className={styles.wordmarkMain}>Micro Products</span>
-              <span className={styles.wordmarkSub}>Limited</span>
+              <span>Micro</span>
+              <span>Products</span>
+              <span>Limited</span>
             </span>
           </Link>
 
