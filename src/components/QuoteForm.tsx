@@ -29,7 +29,7 @@ export default function QuoteForm() {
         </label>
         <label className="text-sm font-medium text-brand-deep">
           Phone number
-          <input name="Phone" type="tel" autoComplete="tel" className="mt-2 w-full rounded-xl border border-brand/10 bg-white/80 px-4 py-3 font-normal outline-none transition focus:border-brand/40 focus:ring-4 focus:ring-brand/10" />
+          <input name="Phone" type="tel" autoComplete="tel" placeholder="+233 24 123 4567" className="mt-2 w-full rounded-xl border border-brand/10 bg-white/80 px-4 py-3 font-normal outline-none transition focus:border-brand/40 focus:ring-4 focus:ring-brand/10" />
         </label>
         <label className="text-sm font-medium text-brand-deep">
           Service

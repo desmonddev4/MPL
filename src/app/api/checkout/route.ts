@@ -48,7 +48,7 @@ export async function POST(request: Request) {
   }
   const phone = normalizeGhanaPhone(payload.phone);
   if (!phone) {
-    return NextResponse.json({ error: "Enter a valid Ghanaian mobile number, such as 024 123 4567." }, { status: 400 });
+    return NextResponse.json({ error: "Enter a valid Ghanaian mobile number, such as +233 24 123 4567." }, { status: 400 });
   }
   const email = payload.email.trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {

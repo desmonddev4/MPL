@@ -26,7 +26,7 @@ No SMS vendor has been selected in this project. The current provider adapter in
 
 When the provider is selected, its server-side adapter must implement the `sendSms` contract in `src/lib/sms-provider.ts`. Configure the provider's required credentials as server-only environment variables, set `SMS_PROVIDER` to the implemented provider name, and verify delivery in that provider's test environment before going live. Do not put API secrets in `NEXT_PUBLIC_*` variables.
 
-Set `ORDER_NOTIFICATION_PHONE` to the owner's Ghanaian number in international format (for example `233241234567`). This is the SMS recipient and does not select an SMS vendor.
+Set `ORDER_NOTIFICATION_PHONE` to the owner's Ghanaian number in international format (for example `+233241234567`). This is the SMS recipient and does not select an SMS vendor.
 
 ## 4. Environment variables
 
@@ -38,7 +38,7 @@ Copy `.env.local.example` to `.env.local`, then replace every placeholder:
 - `ADMIN_EMAIL`: the sole owner email permitted to use `/admin`.
 - `PAYSTACK_SECRET_KEY`: Paystack test or live secret key; never expose it to the browser.
 - `SMS_PROVIDER`: remains `unconfigured` until its adapter is implemented.
-- `ORDER_NOTIFICATION_PHONE`: owner notification destination, in Ghana international format.
+- `ORDER_NOTIFICATION_PHONE`: owner notification destination, in Ghana international format (for example `+233241234567`).
 - Delivery fees are stored per region in Supabase and managed in **Admin → Delivery fees**; they are not environment variables.
 - Provider-specific SMS credentials: add only after selecting the provider, using the provider's server-side variable names.
 

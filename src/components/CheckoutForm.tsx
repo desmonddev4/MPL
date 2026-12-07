@@ -115,7 +115,7 @@ export default function CheckoutForm() {
             <input name="name" autoComplete="name" maxLength={120} required className="mt-1.5 w-full rounded-xl border border-brand/15 bg-white px-3 py-2.5 font-normal outline-none focus:border-brand/50" />
           </label>
           <label className="text-sm font-semibold text-brand-deep">Phone number
-            <input name="phone" type="tel" autoComplete="tel" placeholder="024 123 4567" maxLength={40} required className="mt-1.5 w-full rounded-xl border border-brand/15 bg-white px-3 py-2.5 font-normal outline-none focus:border-brand/50" />
+            <input name="phone" type="tel" autoComplete="tel" placeholder="+233 24 123 4567" maxLength={40} required className="mt-1.5 w-full rounded-xl border border-brand/15 bg-white px-3 py-2.5 font-normal outline-none focus:border-brand/50" />
           </label>
           <label className="text-sm font-semibold text-brand-deep">Email
             <input name="email" type="email" autoComplete="email" maxLength={254} required className="mt-1.5 w-full rounded-xl border border-brand/15 bg-white px-3 py-2.5 font-normal outline-none focus:border-brand/50" />

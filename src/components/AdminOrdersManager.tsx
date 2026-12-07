@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Check, ChevronDown, LoaderCircle, Package, Save, Search, X } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { formatPrice } from "@/lib/content";
+import { formatGhanaPhone } from "@/lib/order-utils";
 import styles from "./AdminOrdersManager.module.css";
 
 type AdminOrder = {
@@ -176,7 +177,7 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
     Object.fromEntries(initialOrders.map((order) => [order.id, {
       status: order.status === "paid" ? "processing" : order.status === "processing" ? "out_for_delivery" : order.status === "out_for_delivery" || order.status === "delivered" ? "delivered" : order.status,
       vehicle: order.vehicle_registration ?? "",
-      driver: order.driver_phone ?? "",
+      driver: order.driver_phone ? formatGhanaPhone(order.driver_phone) : "",
     }])),
   );
   const [busy, setBusy] = useState<string | null>(null);
@@ -402,10 +403,10 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
               </div>
               <div className="text-sm text-brand-ink/70">
                 <h3 className="font-semibold text-brand-deep">Customer and delivery</h3>
-                <p className="mt-2"><a className="font-semibold text-brand hover:underline" href={`tel:${order.customer_phone}`}>{order.customer_phone}</a>{order.customer_email ? ` · ${order.customer_email}` : ""}</p>
+                <p className="mt-2"><a className="font-semibold text-brand hover:underline" href={`tel:${formatGhanaPhone(order.customer_phone).replace(/\s/g, "")}`}>{formatGhanaPhone(order.customer_phone)}</a>{order.customer_email ? ` · ${order.customer_email}` : ""}</p>
                 <p className="mt-1">{order.address_line}, {order.city}, {order.region}</p>
                 {order.delivery_notes && <p className="mt-1 text-xs">Note: {order.delivery_notes}</p>}
-                {order.vehicle_registration && <p className="mt-2 text-xs">Vehicle {order.vehicle_registration} · Driver {order.driver_phone}</p>}
+                {order.vehicle_registration && <p className="mt-2 text-xs">Vehicle {order.vehicle_registration} · Driver {order.driver_phone ? formatGhanaPhone(order.driver_phone) : ""}</p>}
                 {ownerSms && (
                   <p className={`mt-2 text-xs ${ownerSms.status === "sent" ? "text-emerald-700" : "text-red-700"}`}>
                     Owner SMS: {label(ownerSms.status)}{ownerSms.error_message ? ` — ${ownerSms.error_message}` : ""}
@@ -428,7 +429,7 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
                     <input value={draft?.vehicle ?? ""} onChange={(event) => updateDraft(order.id, "vehicle", event.target.value)} placeholder="e.g. GR 1234-24" className="admin-input" />
                   </label>
                   <label className="text-xs font-semibold text-brand-ink/70">Driver phone
-                    <input type="tel" value={draft?.driver ?? ""} onChange={(event) => updateDraft(order.id, "driver", event.target.value)} placeholder="024 123 4567" className="admin-input" />
+                    <input type="tel" value={draft?.driver ?? ""} onChange={(event) => updateDraft(order.id, "driver", event.target.value)} placeholder="+233 24 123 4567" className="admin-input" />
                   </label>
                 </>}
                 <button type="button" onClick={() => void save(order)} disabled={busy === order.id} className={`btn-primary !px-4 !py-2.5 disabled:opacity-60 ${readOnly ? styles.previewUpdateButton : ""}`}>

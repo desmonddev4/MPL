@@ -5,6 +5,13 @@ export function normalizeGhanaPhone(value: string) {
   return null;
 }
 
+export function formatGhanaPhone(value: string) {
+  const phone = normalizeGhanaPhone(value);
+  if (!phone) return value;
+  const nationalNumber = phone.slice(3);
+  return `+233 ${nationalNumber.slice(0, 2)} ${nationalNumber.slice(2, 5)} ${nationalNumber.slice(5)}`;
+}
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
