@@ -5,7 +5,8 @@ export const site = {
   address: ["GR-101-2207", "Kwame Nkrumah Avenue", "Adabraka, Accra"],
   phones: [{ label: "+233 57 702 6381", href: "tel:+233577026381" }, { label: "+233 24 464 3218", href: "tel:+233244643218" }],
   email: "microproductgh@gmail.com",
-  whatsapp: "https://wa.me/233577026381",
+  whatsappNumber: "+233 24 728 5749",
+  whatsapp: "https://wa.me/233247285749",
   founded: 1996,
 };
 

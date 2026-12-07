@@ -44,10 +44,14 @@ export default function Navbar() {
           className={`glass flex items-center justify-between rounded-full py-2 pl-2 pr-3 transition-all duration-300 ${scrolled ? "shadow-2xl" : ""}`}
         >
           <Link href="/" aria-label="Micro Product home" className="ml-2 flex shrink-0 flex-col items-center gap-0.5">
-            <span className="logo-chip !px-3 !py-1">
-              <Image src="/logo.jpeg" alt="MPL" width={72} height={25} priority className="h-5 w-auto" />
+            <span className="logo-chip !px-0 !py-1">
+              <Image src="/logo.jpeg" alt="MPL" width={120} height={39} priority className="h-auto w-[120px]" />
             </span>
-            <span className="whitespace-nowrap text-[9px] font-semibold leading-3 text-brand-deep">Micro Product Limited</span>
+            <span className="grid w-[120px] grid-cols-[38%_34%_28%] text-center text-[8px] font-semibold leading-3 text-brand-deep">
+              <span>Micro</span>
+              <span>Product</span>
+              <span>Limited</span>
+            </span>
           </Link>
 
           <ul className="hidden items-center gap-1 lg:flex">

@@ -25,7 +25,7 @@ export default function QuotePage() {
             <p className="mt-3 leading-relaxed text-white/75">Call us or send a WhatsApp message if you would rather discuss your requirements directly.</p>
             <div className="mt-6 space-y-3">
               {site.phones.map((phone) => <a key={phone.href} href={phone.href} className="block font-medium hover:underline">{phone.label}</a>)}
-              <a href={site.whatsapp} className="inline-flex rounded-full border border-white/25 px-4 py-2 text-sm font-semibold hover:bg-white/10">Message on WhatsApp</a>
+              <a href={site.whatsapp} className="inline-flex rounded-full border border-white/25 px-4 py-2 text-sm font-semibold hover:bg-white/10">WhatsApp {site.whatsappNumber}</a>
             </div>
           </aside>
         </div>

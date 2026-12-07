@@ -32,7 +32,7 @@ export default function ContactPage() {
       >
         <div className="flex flex-wrap gap-3">
           <Link href="/quote" className="btn-primary">Request a quote <ArrowRight size={16} /></Link>
-          <a href={site.whatsapp} className="btn-glass"><MessageCircle size={16} /> WhatsApp</a>
+          <a href={site.whatsapp} className="btn-glass"><MessageCircle size={16} /> WhatsApp {site.whatsappNumber}</a>
         </div>
       </PageHero>
 

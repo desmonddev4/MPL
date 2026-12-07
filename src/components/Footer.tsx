@@ -23,7 +23,7 @@ export default function Footer() {
           </div>
           <div className="flex flex-wrap gap-2.5">
             <Link href="/quote" className="btn-light !px-5 !py-2.5">Request a Quote <ArrowUpRight size={15} /></Link>
-            <a href={site.whatsapp} className="btn-outline-light !px-5 !py-2.5"><MessageCircle size={15} /> WhatsApp</a>
+            <a href={site.whatsapp} className="btn-outline-light !px-5 !py-2.5"><MessageCircle size={15} /> WhatsApp {site.whatsappNumber}</a>
           </div>
         </div>
 
