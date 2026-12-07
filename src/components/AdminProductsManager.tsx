@@ -148,17 +148,21 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
         ? current.map((product) => product.id === editingId ? saved : product).sort((a, b) => a.title.localeCompare(b.title))
         : [...current, saved].sort((a, b) => a.title.localeCompare(b.title)));
       setFeedback(`${saved.title} saved.`);
-      setEditingId(saved.id);
-      setForm({
-        title: saved.title,
-        category: saved.category,
-        description: saved.description,
-        details: saved.details,
-        price: String(saved.price_ghs),
-        imageUrls: saved.image_urls?.length ? saved.image_urls : [saved.image_url],
-        active: saved.active,
-        priceConfirmed: saved.price_confirmed,
-      });
+      if (editingId) {
+        setEditingId(saved.id);
+        setForm({
+          title: saved.title,
+          category: saved.category,
+          description: saved.description,
+          details: saved.details,
+          price: String(saved.price_ghs),
+          imageUrls: saved.image_urls?.length ? saved.image_urls : [saved.image_url],
+          active: saved.active,
+          priceConfirmed: saved.price_confirmed,
+        });
+      } else {
+        setForm(emptyForm);
+      }
       if (fileRef.current) fileRef.current.value = "";
       setSelectedImageNames([]);
     } catch (cause) {
