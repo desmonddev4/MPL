@@ -44,8 +44,8 @@ export default function Navbar() {
           className={`glass flex items-center justify-between rounded-full py-2 pl-2 pr-3 transition-all duration-300 ${scrolled ? "shadow-2xl" : ""}`}
         >
           <Link href="/" aria-label="Micro Products Limited home" className="ml-2 flex shrink-0 flex-col items-center gap-1">
-            <span className="logo-chip !px-0 !py-1">
-              <Image src="/logo.jpeg" alt="MPL" width={140} height={45} priority className="h-auto w-[140px]" />
+            <span className="inline-flex items-center justify-center rounded-2xl border border-brand/10 bg-white p-1.5 shadow-md shadow-brand/10 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+              <Image src="/logo.jpeg" alt="MPL" width={140} height={45} priority className="h-auto w-[140px] rounded-xl" />
             </span>
             <span className="grid w-[140px] grid-cols-[38%_34%_28%] text-center text-[9px] font-semibold leading-4 text-brand-deep">
               <span>Micro</span>
