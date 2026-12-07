@@ -358,9 +358,9 @@
 
   .nav {
     grid-column: 1 / -1;
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.35rem;
-    overflow-x: auto;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
     padding-top: 0.55rem;
   }
@@ -371,10 +371,16 @@
 
   .link {
     min-height: 2.5rem;
-    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
     gap: 0.5rem;
-    padding: 0 0.7rem;
-    font-size: 0.78rem;
+    padding: 0 0.55rem;
+    font-size: 0.76rem;
+    line-height: 1.15;
+  }
+
+  .link svg {
+    flex: 0 0 auto;
   }
 
   .signOut {
@@ -398,6 +404,12 @@
 
   .brandText {
     display: none;
+  }
+
+  .link {
+    gap: 0.4rem;
+    padding: 0 0.45rem;
+    font-size: 0.72rem;
   }
 
   .actions {

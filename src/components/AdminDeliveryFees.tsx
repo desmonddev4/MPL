@@ -80,7 +80,7 @@ export default function AdminDeliveryFees({
       </p>
 
       {loadError ? (
-        <p role="alert" className="rounded-xl border border-red-500/30 bg-red-50 p-4 text-sm leading-relaxed text-red-800">{loadError}</p>
+        <p role="alert" className="min-w-0 rounded-xl border border-red-500/30 bg-red-50 p-4 text-sm leading-relaxed text-red-800 [overflow-wrap:anywhere]">{loadError}</p>
       ) : (
         <>
           <fieldset disabled={readOnly || busy} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
