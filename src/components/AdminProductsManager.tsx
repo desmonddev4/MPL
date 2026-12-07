@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Eye, EyeOff, LoaderCircle, Pencil, Plus, Save, Trash2, Upload, X } from "lucide-react";
+import { ArrowRight, LoaderCircle, Pencil, Plus, Save, Trash2, Upload, X } from "lucide-react";
 import { formatPrice } from "@/lib/content";
 import styles from "./AdminProductsManager.module.css";
 
@@ -339,13 +339,10 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
         {listFeedback && <p role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-50 p-3 text-sm text-emerald-800">{listFeedback}</p>}
         <div className={styles.productGrid}>
           {products.map((product, index) => {
-            const mediaClass = readOnly ? styles.productMediaPhoto : styles.productMediaDefault;
-            const imageClass = readOnly ? styles.productImageCover : styles.productImageContain;
-
             return (
-              <article key={product.id} className={`${styles.product} ${product.active ? "" : styles.productHidden}`}>
-                <div className={`${styles.productMedia} ${mediaClass}`}>
-                  <span className={styles.productCategory}>{product.category}</span>
+              <article key={product.id} className={`card group flex flex-col rounded-3xl border border-white bg-white p-3 shadow-xl shadow-brand/10 sm:p-4 ${product.active ? "" : styles.productHidden}`}>
+                <div className="product-media relative aspect-[16/10] w-full bg-gradient-to-br from-brand-mist via-white to-brand-mist">
+                  <span className="absolute left-3 top-3 z-20 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-brand shadow-sm">{product.category}</span>
                   <Image
                     src={product.image_url}
                     alt={product.title}
@@ -353,34 +350,34 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
                     priority={index < 2}
                     unoptimized={product.image_url.startsWith("http")}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className={`${styles.productImage} ${imageClass}`}
+                    className="z-10 object-contain p-6 transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
-                <div className={styles.productBody}>
-                  <h3 className={styles.productTitle}>{product.title}</h3>
-                  <p className={styles.productDescription}>{product.description || "No product description provided."}</p>
+                <div className="flex flex-1 flex-col px-1 pb-1 pt-4">
+                  <h3 className="font-display text-[17px] font-semibold text-brand-deep">{product.title}</h3>
+                  <p className="mt-1 flex-1 text-xs leading-relaxed text-brand-ink/65">{product.description || "No product description provided."}</p>
                   <button
                     type="button"
-                    className={styles.detailsToggle}
+                    className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:underline"
                     aria-expanded={expandedProductId === product.id}
                     aria-controls={`product-details-${product.id}`}
                     onClick={() => setExpandedProductId((current) => current === product.id ? null : product.id)}
                   >
-                    {expandedProductId === product.id ? <EyeOff size={15} /> : <Eye size={15} />}
                     {expandedProductId === product.id ? "Hide details" : "View details"}
+                    <ArrowRight size={13} />
                   </button>
                   <div id={`product-details-${product.id}`} className={styles.productDetails} hidden={expandedProductId !== product.id}>
                     <p className={styles.detailsLabel}>Product details</p>
                     <p>{product.details || "No additional product details provided."}</p>
                   </div>
                   <p className={styles.productStatus}>{product.active ? "Visible in shop" : "Hidden from shop"}</p>
-                  <div className={styles.productPrice}>
-                    <p className={styles.productPriceLabel}>{product.price_confirmed ? "Current price" : "Indicative price"}</p>
-                    <p className={styles.productPriceValue}>{formatPrice(Number(product.price_ghs))}</p>
+                  <div className="mt-3 border-t border-brand/10 pt-2.5">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-brand-ink/45">{product.price_confirmed ? "Current price" : "Indicative price"}</p>
+                    <p className="mt-0.5 font-display text-lg font-semibold text-brand-deep">{formatPrice(Number(product.price_ghs))}</p>
                   </div>
                   {!readOnly && (
                     <div className={styles.productActions}>
-                      <button type="button" onClick={() => startEdit(product)} className={styles.productEdit} disabled={busy || Boolean(deletingId)}>
+                      <button type="button" onClick={() => startEdit(product)} className="btn-primary w-full !px-3 !py-1.5 text-xs disabled:opacity-60" disabled={busy || Boolean(deletingId)}>
                         <Pencil size={15} /> Edit
                       </button>
                       <button type="button" onClick={() => deleteProduct(product)} className={styles.productDelete} disabled={busy || Boolean(deletingId)}>
