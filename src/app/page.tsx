@@ -32,7 +32,7 @@ export default async function Home() {
               Networks, security and telecoms that keep your business running.
             </h1>
             <p className="hero-in mt-3 max-w-lg text-sm leading-relaxed text-brand-ink/70 sm:text-base" style={{ animationDelay: ".24s" }}>
-              We design, install and support IT and telecommunications systems for banks, energy companies and growing organisations across Ghana. You can also buy the hardware from us online.
+              A Telecommunications and ICT solutions company that provides reliable communication infrastructure, networking, security systems and technology solutions to banks, corporate organisations and other institutions.
             </p>
             <div className="hero-in mt-5 flex flex-wrap gap-3" style={{ animationDelay: ".36s" }}>
               <Link href="/quote" className="btn-primary">Request a Quote <ArrowRight size={16} /></Link>

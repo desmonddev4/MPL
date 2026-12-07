@@ -35,13 +35,13 @@ export default function QuoteForm() {
           Service
           <select required name="Service" defaultValue="" className="mt-2 w-full rounded-xl border border-brand/10 bg-white/80 px-4 py-3 font-normal outline-none transition focus:border-brand/40 focus:ring-4 focus:ring-brand/10">
             <option value="" disabled>Select a service</option>
-            <option>Networking and cabling</option>
-            <option>PBX and telecommunications</option>
-            <option>CCTV and security</option>
-            <option>Access control</option>
-            <option>IT support</option>
-            <option>Hardware and products</option>
-            <option>Other</option>
+            <option>PABX Telecommunications</option>
+            <option>Networking and Cabling</option>
+            <option>Hardware and Products</option>
+            <option>CCTV and Security</option>
+            <option>Access Control</option>
+            <option>IT Support</option>
+            <option>Others</option>
           </select>
         </label>
         <label className="text-sm font-medium text-brand-deep sm:col-span-2">
