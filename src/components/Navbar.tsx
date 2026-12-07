@@ -28,9 +28,11 @@ export default function Navbar() {
     <header className="fixed inset-x-0 top-0 z-50">
       <div className={`hidden bg-brand-deep text-xs text-white/80 transition-all duration-300 lg:block ${scrolled ? "h-0 overflow-hidden opacity-0" : "h-9 opacity-100"}`}>
         <div className="container-x flex h-9 items-center justify-between">
-          <span>{site.address.slice(1).join(", ")}</span>
+          <span>{site.address.join(", ")}</span>
           <div className="flex items-center gap-6">
-            <a href={site.phones[0].href} className="flex items-center gap-2 hover:text-white"><Phone size={13} />{site.phones[0].label}</a>
+            {site.phones.map((phone) => (
+              <a key={phone.href} href={phone.href} className="flex items-center gap-2 hover:text-white"><Phone size={13} />{phone.label}</a>
+            ))}
             <a href={`mailto:${site.email}`} className="flex items-center gap-2 hover:text-white"><Mail size={13} />{site.email}</a>
           </div>
         </div>
