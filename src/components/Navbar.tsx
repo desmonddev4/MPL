@@ -29,11 +29,13 @@ export default function Navbar() {
     <header className={styles.header}>
       {/* Knocks the white out of logo.jpeg: the whiter a pixel, the more transparent it becomes. */}
       <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: "absolute" }}>
-        <filter id="mpl-knockout" colorInterpolationFilters="sRGB">
+        <filter id="mpl-knockout" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
           <feColorMatrix
             type="matrix"
             values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -0.276 -0.93 -0.094 0 1.3"
+            result="knocked"
           />
+          <feComposite in="knocked" in2="SourceAlpha" operator="in" />
         </filter>
       </svg>
       <div className={`${styles.topBar} ${scrolled ? styles.topBarCollapsed : ""}`}>
