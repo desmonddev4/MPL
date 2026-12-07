@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdminUser } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { parseAdminProductInput } from "@/lib/admin-products";
+import { isProductImageGallerySchemaError, parseAdminProductInput } from "@/lib/admin-products";
 
 export async function GET() {
   const user = await getAdminUser();
@@ -34,9 +34,15 @@ export async function POST(request: Request) {
     ...input,
   }).select("*").single();
   if (error) {
-    const message = error.code === "23505" ? "A product with that name already exists." : "Product could not be created.";
+    const gallerySchemaMissing = isProductImageGallerySchemaError(error);
+    const message = error.code === "23505"
+      ? "A product with that name already exists."
+      : gallerySchemaMissing
+        ? "Product image uploads are not configured. Apply the product image gallery migration in Supabase, then try again."
+        : "Product could not be created.";
     console.error("Could not create product.", error);
-    return NextResponse.json({ error: message }, { status: error.code === "23505" ? 409 : 500 });
+    const status = error.code === "23505" ? 409 : gallerySchemaMissing ? 503 : 500;
+    return NextResponse.json({ error: message }, { status });
   }
   return NextResponse.json({ product: data }, { status: 201 });
 }

@@ -11,6 +11,10 @@ export type AdminProductInput = {
   price_confirmed: boolean;
 };
 
+export function isProductImageGallerySchemaError(error: { code?: string; message?: string }) {
+  return (error.code === "PGRST204" || error.code === "42703") && /image_urls/i.test(error.message ?? "");
+}
+
 export function parseAdminProductInput(value: unknown): AdminProductInput | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const record = value as Record<string, unknown>;

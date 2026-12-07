@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdminUser } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { parseAdminProductInput } from "@/lib/admin-products";
+import { isProductImageGallerySchemaError, parseAdminProductInput } from "@/lib/admin-products";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -23,7 +23,11 @@ export async function PATCH(request: Request, { params }: Props) {
     .update(input).eq("id", id).select("*").maybeSingle();
   if (error) {
     console.error("Could not update product.", error);
-    return NextResponse.json({ error: "Product could not be updated." }, { status: 500 });
+    const gallerySchemaMissing = isProductImageGallerySchemaError(error);
+    const message = gallerySchemaMissing
+      ? "Product image uploads are not configured. Apply the product image gallery migration in Supabase, then try again."
+      : "Product could not be updated.";
+    return NextResponse.json({ error: message }, { status: gallerySchemaMissing ? 503 : 500 });
   }
   if (!data) return NextResponse.json({ error: "Product not found." }, { status: 404 });
   return NextResponse.json({ product: data });
