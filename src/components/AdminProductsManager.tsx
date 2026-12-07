@@ -350,7 +350,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
                     priority={index < 2}
                     unoptimized={product.image_url.startsWith("http")}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="z-10 object-contain p-6 transition-transform duration-500 group-hover:scale-105"
+                    className="z-10 object-contain transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
                 <div className="flex flex-1 flex-col px-1 pb-1 pt-4">

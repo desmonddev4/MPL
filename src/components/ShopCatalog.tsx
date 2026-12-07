@@ -112,7 +112,7 @@ export default function ShopCatalog({ products }: { products: Product[] }) {
                   fill
                   unoptimized={product.image.startsWith("http")}
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className={`z-10 ${product.originalBackground || product.photo ? "object-cover" : "object-contain p-6"} transition-transform duration-500 group-hover:scale-105`}
+                  className={`z-10 ${product.originalBackground || product.photo ? "object-cover" : "object-contain"} transition-transform duration-500 group-hover:scale-105`}
                 />
               </div>
               <div className="flex flex-1 flex-col px-1 pb-1 pt-4">
