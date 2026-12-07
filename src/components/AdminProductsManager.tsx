@@ -142,7 +142,18 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
         body: JSON.stringify(payload),
       });
       const result = await response.json();
-      if (!response.ok || !result.product) throw new Error(result.error || "Product could not be saved.");
+      if (!response.ok || !result.product) {
+        if (response.status === 409) {
+          const listResponse = await fetch("/api/admin/products", { cache: "no-store" });
+          const listResult = await listResponse.json();
+          if (!listResponse.ok || !Array.isArray(listResult.products)) {
+            throw new Error(listResult.error || "A product with that name already exists, but the product list could not be refreshed.");
+          }
+          setProducts(listResult.products as AdminProduct[]);
+          setListFeedback("Product list refreshed. The existing product is shown below.");
+        }
+        throw new Error(result.error || "Product could not be saved.");
+      }
       const saved = result.product as AdminProduct;
       setProducts((current) => editingId
         ? current.map((product) => product.id === editingId ? saved : product).sort((a, b) => a.title.localeCompare(b.title))
