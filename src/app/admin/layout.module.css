@@ -1,0 +1,6 @@
+.shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 85% 0%, rgba(63, 79, 232, 0.1), transparent 38rem),
+    #f3f5ff;
+}

@@ -1,0 +1,210 @@
+.page {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  padding: 1.25rem 0 1.5rem;
+  background:
+    radial-gradient(60rem 40rem at 15% -10%, rgba(10, 20, 155, 0.16), transparent 60%),
+    radial-gradient(50rem 36rem at 100% 10%, rgba(56, 96, 255, 0.16), transparent 60%),
+    radial-gradient(46rem 32rem at 50% 110%, rgba(5, 10, 94, 0.12), transparent 60%),
+    linear-gradient(180deg, #f6f8ff 0%, #eaefff 100%);
+  isolation: isolate;
+}
+
+/* Soft glowing orbs behind the glass */
+.orb {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(60px);
+  pointer-events: none;
+  animation: float 14s ease-in-out infinite;
+}
+
+.orbOne {
+  top: -6rem;
+  left: -5rem;
+  width: 22rem;
+  height: 22rem;
+  background: radial-gradient(circle at 30% 30%, rgba(40, 70, 255, 0.55), rgba(10, 20, 155, 0.15) 70%);
+}
+
+.orbTwo {
+  right: -6rem;
+  bottom: 4rem;
+  width: 26rem;
+  height: 26rem;
+  background: radial-gradient(circle at 60% 40%, rgba(90, 130, 255, 0.5), rgba(5, 10, 94, 0.12) 70%);
+  animation-delay: -6s;
+  animation-duration: 18s;
+}
+
+.orbThree {
+  top: 45%;
+  left: 55%;
+  width: 14rem;
+  height: 14rem;
+  background: radial-gradient(circle, rgba(120, 160, 255, 0.4), transparent 70%);
+  animation-delay: -3s;
+  animation-duration: 16s;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(1.5rem, -1.75rem, 0) scale(1.08);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.container {
+  position: relative;
+  display: grid;
+  width: min(calc(100% - 2.5rem), 38rem);
+  min-height: calc(100dvh - 2.75rem);
+  place-items: center;
+  margin: 0 auto;
+}
+
+/* Back link: frosted pill */
+.backLink {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.5);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  padding: 0.55rem 1rem;
+  color: #0a149b;
+  font-size: 0.875rem;
+  font-weight: 700;
+  box-shadow:
+    0 8px 24px -14px rgba(10, 20, 155, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: background 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+}
+
+.backLink:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 14px 30px -14px rgba(10, 20, 155, 0.55),
+    inset 0 1px 0 #fff;
+}
+
+.backLink:focus-visible {
+  outline: 2px solid #0a149b;
+  outline-offset: 3px;
+}
+
+.backLink svg {
+  transition: transform 200ms ease;
+}
+
+.backLink:hover svg {
+  transform: translateX(-3px);
+}
+
+/* Glass card around the form */
+.formWrap {
+  position: relative;
+  width: 100%;
+  margin-top: 0;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 1.75rem;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.38));
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  padding: 1.25rem;
+  box-shadow:
+    0 30px 70px -32px rgba(5, 10, 94, 0.55),
+    0 2px 0 rgba(255, 255, 255, 0.6) inset,
+    0 -1px 0 rgba(10, 20, 155, 0.05) inset;
+  animation: rise 700ms 120ms ease both;
+}
+
+/* Glossy highlight along the top edge */
+.formWrap::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 40%;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.formWrap > * {
+  position: relative;
+}
+
+@media (max-width: 480px) {
+  .container {
+    width: min(calc(100% - 2rem), 38rem);
+  }
+
+  .formWrap {
+    padding: 1rem;
+    border-radius: 1.5rem;
+  }
+}
+
+@media (max-height: 820px) {
+  .page {
+    padding: 0.65rem 0;
+  }
+
+  .container {
+    min-height: calc(100dvh - 1.3rem);
+  }
+
+  .backLink {
+    padding: 0.45rem 0.85rem;
+  }
+
+  .formWrap {
+    margin-top: 0.65rem;
+    padding: 0.85rem;
+    border-radius: 1.25rem;
+  }
+}
+
+/* Fallback when backdrop-filter isn't supported */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .formWrap,
+  .backLink {
+    background: rgba(255, 255, 255, 0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb,
+  .formWrap {
+    animation: none;
+  }
+
+  .backLink,
+  .backLink svg {
+    transition: none;
+  }
+}
