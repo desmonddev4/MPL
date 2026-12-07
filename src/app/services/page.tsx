@@ -7,7 +7,7 @@ import { services } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Services",
-  description: "Explore networking, telecoms, CCTV, access control, IT support and consultancy services from Micro Product in Ghana.",
+  description: "Explore PABX and telephone systems, networking and cabling, UPS and batteries, CCTV, access control, IT support and other technology products from Micro Product in Ghana.",
 };
 
 export default function ServicesPage() {
