@@ -1,5 +1,5 @@
 export const site = {
-  name: "Micro Product (GH) Limited",
+  name: "Micro Product (Gh) Limited",
   short: "Micro Product",
   tagline: "We share your passion in service.",
   address: ["GR-101-2207", "Kwame Nkrumah Avenue", "Adabraka, Accra"],

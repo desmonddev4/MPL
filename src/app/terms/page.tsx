@@ -3,7 +3,7 @@ import InformationPage from "@/components/InformationPage";
 
 export const metadata: Metadata = {
   title: "Terms",
-  description: "Terms for using the Micro Product (GH) Limited website, requesting services and placing store orders.",
+  description: "Terms for using the Micro Product (Gh) Limited website, requesting services and placing store orders.",
 };
 
 export default function TermsPage() {
@@ -15,7 +15,7 @@ export default function TermsPage() {
         {
           title: "Using this website",
           paragraphs: [
-            "You may use this website to learn about our services, browse products and contact Micro Product (GH) Limited. You agree not to misuse the website, interfere with its operation, attempt unauthorized access, or submit information that is unlawful or misleading.",
+            "You may use this website to learn about our services, browse products and contact Micro Product (Gh) Limited. You agree not to misuse the website, interfere with its operation, attempt unauthorized access, or submit information that is unlawful or misleading.",
           ],
         },
         {
@@ -48,7 +48,7 @@ export default function TermsPage() {
         {
           title: "Intellectual property and third-party services",
           paragraphs: [
-            "Unless otherwise stated, website text, design and materials belong to Micro Product (GH) Limited or are used with permission. You may not reproduce or commercially exploit them without prior permission, except where applicable law permits.",
+            "Unless otherwise stated, website text, design and materials belong to Micro Product (Gh) Limited or are used with permission. You may not reproduce or commercially exploit them without prior permission, except where applicable law permits.",
             "The website may link to services operated by third parties. Paystack handles payments, our configured SMS provider sends order messages, and Supabase supports product and order data and owner authentication. We do not control third-party services; their own terms and privacy policies apply.",
           ],
         },

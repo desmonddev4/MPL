@@ -53,7 +53,7 @@ export default function AdminLoginForm({ configured, previewAvailable }: { confi
         <span className={styles.logoFrame}>
           <Image
             src="/logo.jpeg"
-            alt="Micro Product (GH) Limited"
+            alt="Micro Product (Gh) Limited"
             width={210}
             height={70}
             priority

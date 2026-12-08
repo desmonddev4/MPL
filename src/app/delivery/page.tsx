@@ -44,7 +44,7 @@ export default function DeliveryPage() {
         {
           title: "Contact us",
           paragraphs: [
-            "For delivery, cancellation or return questions, contact Micro Product (GH) Limited through our Contact page or email microproductgh@gmail.com. Include your order reference where applicable.",
+            "For delivery, cancellation or return questions, contact Micro Product (Gh) Limited through our Contact page or email microproductgh@gmail.com. Include your order reference where applicable.",
           ],
         },
       ]}

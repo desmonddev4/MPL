@@ -32,7 +32,7 @@ export default function Footer() {
           <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-12">
             <div className="col-span-2 lg:col-span-4">
               <span className="inline-block rounded-xl bg-white px-2.5 py-1.5 shadow-lg">
-                <Image src="/logo.jpeg" alt="Micro Product (GH) Limited" width={110} height={36} className="h-7 w-auto" />
+                <Image src="/logo.jpeg" alt="Micro Product (Gh) Limited" width={110} height={36} className="h-7 w-auto" />
               </span>
               <p className="mt-3 max-w-sm text-[13px] leading-relaxed text-white/70">
                 IT and telecommunications for Ghanaian businesses since {site.founded}. {site.tagline}

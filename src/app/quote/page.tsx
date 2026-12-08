@@ -5,7 +5,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Request a Quote",
-  description: "Share your project requirements with Micro Product (GH) Limited and request a quotation.",
+  description: "Share your project requirements with Micro Product (Gh) Limited and request a quotation.",
 };
 
 export default function QuotePage() {

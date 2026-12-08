@@ -6,7 +6,7 @@ import SiteChrome from "@/components/SiteChrome";
 import { ToastProvider } from "@/components/ToastProvider";
 
 export const metadata: Metadata = {
-  title: { default: "Micro Product (GH) Limited | IT, Networking, CCTV & Telecommunications", template: "%s | Micro Product (GH) Limited" },
+  title: { default: "Micro Product (Gh) Limited | IT, Networking, CCTV & Telecommunications", template: "%s | Micro Product (Gh) Limited" },
   description: "IT and telecommunications company in Accra: system consultancy, networking, PBX, CCTV, access control, IT support and computer hardware since 1996.",
 };
 

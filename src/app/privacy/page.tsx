@@ -4,14 +4,14 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "Learn what information Micro Product (GH) Limited collects, how it is used, and how to contact us about your privacy.",
+  description: "Learn what information Micro Product (Gh) Limited collects, how it is used, and how to contact us about your privacy.",
 };
 
 export default function PrivacyPage() {
   return (
     <InformationPage
       title="Privacy policy"
-      description="How Micro Product (GH) Limited handles information when you browse our website, contact us or place an order."
+      description="How Micro Product (Gh) Limited handles information when you browse our website, contact us or place an order."
       sections={[
         {
           title: "Who we are",

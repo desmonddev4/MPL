@@ -7,7 +7,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Contact Micro Product (GH) Limited in Accra for IT, networking, CCTV and telecommunications enquiries.",
+  description: "Contact Micro Product (Gh) Limited in Accra for IT, networking, CCTV and telecommunications enquiries.",
 };
 
 export default function ContactPage() {
@@ -59,7 +59,7 @@ export default function ContactPage() {
           <div data-scroll-reveal className="glass min-h-80 rounded-[2rem] p-7 sm:p-10">
             <p className="text-xs font-semibold uppercase tracking-[.16em] text-brand-signal">Find our office</p>
             <h2 className="mt-3 font-display text-2xl font-semibold text-brand-deep sm:text-3xl">Adabraka, Accra</h2>
-            <p className="mt-3 max-w-lg leading-relaxed text-brand-ink/70">Micro Product (GH) Limited<br />{site.address.join(", ")}<br />Ghana</p>
+            <p className="mt-3 max-w-lg leading-relaxed text-brand-ink/70">Micro Product (Gh) Limited<br />{site.address.join(", ")}<br />Ghana</p>
             <a
               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address.join(", ") + ", Accra, Ghana")}`}
               target="_blank"

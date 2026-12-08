@@ -8,7 +8,7 @@ import { projects } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: "Selected networking, telecoms and security projects delivered by Micro Product (GH) Limited.",
+  description: "Selected networking, telecoms and security projects delivered by Micro Product (Gh) Limited.",
 };
 
 const icons = [Cable, Network, Phone];
