@@ -29,5 +29,5 @@ export const formatPrice = (priceGhs: number) => `GH₵${priceGhs.toLocaleString
 export const projects = [
   { client: "Tullow Oil, Accra", title: "Fibre and data network", scope: "Installation, management and termination of fibre and more than 1,800 data points." },
   { client: "Access Bank Ghana, Head Office", title: "Voice and data network", scope: "Cisco LAN products, servers, fibre, PABX telephony and data centre storage." },
-  { client: "Assemblies of God, Ring Road Central", title: "New head office systems", scope: "LAN, Unifi communication, PBX system and CCTV installation." },
+  { client: "Assemblies of God, Ring Road Central", title: "New head office systems", scope: "LAN, Unifi communication, PABX system and CCTV installation." },
 ];
