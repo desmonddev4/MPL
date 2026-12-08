@@ -45,7 +45,6 @@ export default function Navbar() {
             {site.phones.map((phone) => (
               <a key={phone.href} href={phone.href} className={styles.contactLink}><Phone size={13} />{phone.label}</a>
             ))}
-            <a href={site.whatsapp} className={styles.contactLink}><MessageCircle size={13} />WhatsApp {site.whatsappNumber}</a>
             <a href={`mailto:${site.email}`} className={styles.contactLink}><Mail size={13} />{site.email}</a>
           </div>
         </div>
