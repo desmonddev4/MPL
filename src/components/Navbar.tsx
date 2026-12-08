@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, Mail, Menu, Phone, ShoppingCart, X } from "lucide-react";
+import { ArrowRight, Mail, Menu, MessageCircle, Phone, ShoppingCart, X } from "lucide-react";
 import { nav, site } from "@/lib/site";
 import { useCart } from "@/components/CartProvider";
 import styles from "./Navbar.module.css";
@@ -45,6 +45,7 @@ export default function Navbar() {
             {site.phones.map((phone) => (
               <a key={phone.href} href={phone.href} className={styles.contactLink}><Phone size={13} />{phone.label}</a>
             ))}
+            <a href={site.whatsapp} className={styles.contactLink}><MessageCircle size={13} />WhatsApp {site.whatsappNumber}</a>
             <a href={`mailto:${site.email}`} className={styles.contactLink}><Mail size={13} />{site.email}</a>
           </div>
         </div>
@@ -110,6 +111,9 @@ export default function Navbar() {
               {n.label}<ArrowRight size={16} />
             </Link>
           ))}
+          <a href={site.whatsapp} className={styles.mobileLink}>
+            WhatsApp {site.whatsappNumber}<MessageCircle size={16} />
+          </a>
           <Link href="/quote" className={`${styles.quoteButton} ${styles.quoteButtonMobile}`}>Request a Quote</Link>
         </div>
       </div>
