@@ -12,9 +12,9 @@
 html { scroll-behavior: smooth; }
 body { background: #F3F5FF; color: #0B1030; -webkit-font-smoothing: antialiased; }
 [class*="text-[10px]"],
-[class*="text-[11px]"] { font-size: 0.75rem !important; }
+[class*="text-[11px]"] { font-size: 0.8125rem !important; }
 [class*="text-[12px]"],
-[class*="text-[13px]"] { font-size: 0.875rem !important; }
+[class*="text-[13px]"] { font-size: 0.9375rem !important; }
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 8px; }
 
 @layer components {
