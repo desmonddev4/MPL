@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -11,9 +12,7 @@ import { getLatestStoreProducts } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export default async function Home() {
-  const products = await getLatestStoreProducts();
-
+export default function Home() {
   return (
     <>
       {/* HERO */}
@@ -147,38 +146,9 @@ export default async function Home() {
             </div>
             <Link href="/shop" className="btn-primary self-start md:self-auto">Browse the shop <ArrowRight size={16} /></Link>
           </div>
-          <div data-scroll-stagger className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => (
-              <GlassCard key={product.id} href={`/shop/${product.id}`} reveal className="flex flex-col rounded-[2rem] border border-white bg-white p-4 shadow-xl shadow-brand/10 sm:p-5">
-                <div className={`product-media relative aspect-square w-full ${product.originalBackground ? "bg-white" : product.photo ? "bg-brand-deep" : "bg-gradient-to-br from-brand-mist via-white to-brand-mist"}`}>
-                  <span className="absolute left-4 top-4 z-20 rounded-full bg-white/85 px-3 py-1.5 text-xs font-medium text-brand shadow-sm">{product.category}</span>
-                  <span aria-label="Micro Product" className="absolute right-4 top-4 z-20 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-[10px] font-bold tracking-tight text-brand shadow-md">MPL</span>
-                  <Image
-                    src={product.image}
-                    alt={product.imageAlt}
-                    fill
-                    unoptimized={product.image.startsWith("http")}
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="z-10 object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                </div>
-                <div className="mt-5 flex flex-1 items-start justify-between gap-4">
-                  <div>
-                    <h3 className="font-display text-lg font-semibold text-brand-deep">{product.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-brand-ink/65">{product.text}</p>
-                  </div>
-                  <span className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand/5 text-brand transition-all duration-300 group-hover:bg-brand group-hover:text-white">
-                    <ArrowUpRight size={16} />
-                  </span>
-                </div>
-              </GlassCard>
-            ))}
-            {products.length === 0 && (
-              <p className="glass rounded-3xl p-8 text-center text-sm text-brand-ink/70 sm:col-span-2 lg:col-span-3">
-                Products are being added. Check back soon or browse the shop.
-              </p>
-            )}
-          </div>
+          <Suspense fallback={<HomepageProductGridFallback />}>
+            <HomepageProductGrid />
+          </Suspense>
         </div>
       </section>
 
@@ -226,5 +196,61 @@ export default async function Home() {
         </div>
       </section>
     </>
+  );
+}
+
+async function HomepageProductGrid() {
+  const products = await getLatestStoreProducts();
+
+  return (
+    <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {products.map((product) => (
+        <GlassCard key={product.id} href={`/shop/${product.id}`} className="flex flex-col rounded-[2rem] border border-white bg-white p-4 shadow-xl shadow-brand/10 sm:p-5">
+          <div className={`product-media relative aspect-square w-full ${product.originalBackground ? "bg-white" : product.photo ? "bg-brand-deep" : "bg-gradient-to-br from-brand-mist via-white to-brand-mist"}`}>
+            <span className="absolute left-4 top-4 z-20 rounded-full bg-white/85 px-3 py-1.5 text-xs font-medium text-brand shadow-sm">{product.category}</span>
+            <span aria-label="Micro Product" className="absolute right-4 top-4 z-20 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-[10px] font-bold tracking-tight text-brand shadow-md">MPL</span>
+            <Image
+              src={product.image}
+              alt={product.imageAlt}
+              fill
+              unoptimized={product.image.startsWith("http")}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="z-10 object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          </div>
+          <div className="mt-5 flex flex-1 items-start justify-between gap-4">
+            <div>
+              <h3 className="font-display text-lg font-semibold text-brand-deep">{product.title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-brand-ink/65">{product.text}</p>
+            </div>
+            <span className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand/5 text-brand transition-all duration-300 group-hover:bg-brand group-hover:text-white">
+              <ArrowUpRight size={16} />
+            </span>
+          </div>
+        </GlassCard>
+      ))}
+      {products.length === 0 && (
+        <p className="glass rounded-3xl p-8 text-center text-sm text-brand-ink/70 sm:col-span-2 lg:col-span-3">
+          Products are being added. Check back soon or browse the shop.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function HomepageProductGridFallback() {
+  return (
+    <div role="status" aria-label="Loading featured products" aria-busy="true" className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: 3 }, (_, index) => (
+        <div key={index} aria-hidden="true" className="rounded-[2rem] border border-white bg-white p-4 shadow-xl shadow-brand/10 sm:p-5">
+          <div className="product-media aspect-square animate-pulse bg-brand-mist" />
+          <div className="mt-5 space-y-3">
+            <div className="h-5 w-2/3 animate-pulse rounded bg-brand-mist" />
+            <div className="h-4 w-full animate-pulse rounded bg-brand-mist" />
+            <div className="h-4 w-4/5 animate-pulse rounded bg-brand-mist" />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
