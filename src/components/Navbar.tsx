@@ -55,7 +55,7 @@ export default function Navbar() {
           aria-label="Main"
           className={`${styles.nav} ${scrolled ? styles.navScrolled : ""}`}
         >
-          {/* Brand: Micro sits under M, Products under P, Limited under L */}
+          {/* Brand wordmark sits centered beneath the logo. */}
           <Link href="/" aria-label="Micro Products Limited home" className={styles.brand}>
             <Image src="/logo.jpeg" alt="MPL" width={112} height={36} priority className={styles.logo} />
             <span className={styles.wordmark} aria-hidden="true">

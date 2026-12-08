@@ -10,7 +10,7 @@
   overflow: hidden;
   background: #050a5e;
   color: rgba(255, 255, 255, 0.8);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   transition: height 300ms, opacity 300ms;
 }
 
@@ -79,15 +79,10 @@
 }
 
 /* ---------- Brand lockup ---------- */
-/* One shared width drives the logo and the word row. Each word is placed by
-   the CENTRE of its letter (not in equal columns), so a long word like
-   "Products" can never run into "Limited".
-   Tune --pos-m / --pos-p / --pos-l (distance from the logo's left edge). */
+/* Keep the words centered under the logo while spacing them across a wider row. */
 .brand {
-  --brand-w: 96px;
-  --pos-m: 17%;
-  --pos-p: 50%;
-  --pos-l: 86%;
+  --brand-w: 144px;
+  --logo-w: 96px;
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
@@ -110,18 +105,23 @@
 
 .logo {
   display: block;
-  width: 100%;
+  width: var(--logo-w);
   height: auto;
+  align-self: center;
   /* Removes the JPEG's white background (filter defined in Navbar.tsx),
      so the letters sit directly on the glass pill with no box. */
   filter: url(#mpl-knockout);
 }
 
 .wordmark {
-  position: relative;
+  display: flex;
+  align-self: center;
+  justify-content: center;
+  gap: 5px;
+  width: max-content;
   height: 1em;
   color: #050a5e;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0;
@@ -129,14 +129,8 @@
 }
 
 .wordmark > span {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
+  flex: 0 0 auto;
 }
-
-.wordmark > span:nth-child(1) { left: var(--pos-m); }
-.wordmark > span:nth-child(2) { left: var(--pos-p); }
-.wordmark > span:nth-child(3) { left: var(--pos-l); }
 
 /* ---------- Links ---------- */
 .navLinks {
@@ -212,7 +206,7 @@
   border-radius: 9999px;
   background: var(--brand);
   color: #fff;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -344,7 +338,8 @@
   }
 
   .brand {
-    --brand-w: 116px;
+    --brand-w: 164px;
+    --logo-w: 116px;
   }
 
   .nav {
@@ -352,7 +347,7 @@
   }
 
   .wordmark {
-    font-size: 9px;
+    font-size: 13px;
   }
 }
 

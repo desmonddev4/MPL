@@ -52,8 +52,15 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [selectedImageNames, setSelectedImageNames] = useState<string[]>([]);
+  const [selectedImageFiles, setSelectedImageFiles] = useState<File[]>([]);
+  const [selectedImagePreviews, setSelectedImagePreviews] = useState<{ file: File; url: string }[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const previews = selectedImageFiles.map((file) => ({ file, url: URL.createObjectURL(file) }));
+    setSelectedImagePreviews(previews);
+    return () => previews.forEach(({ url }) => URL.revokeObjectURL(url));
+  }, [selectedImageFiles]);
 
   function setField<K extends keyof ProductForm>(key: K, value: ProductForm[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -62,7 +69,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
   function startEdit(product: AdminProduct) {
     setEditingId(product.id);
     setIsFormOpen(true);
-    setSelectedImageNames([]);
+    setSelectedImageFiles([]);
     setListError("");
     setListFeedback("");
     setForm({
@@ -83,7 +90,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
     setEditingId(null);
     setIsFormOpen(true);
     setForm(emptyForm);
-    setSelectedImageNames([]);
+    setSelectedImageFiles([]);
     setError("");
     setListError("");
     setListFeedback("");
@@ -95,7 +102,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
     setIsFormOpen(false);
     setEditingId(null);
     setForm(emptyForm);
-    setSelectedImageNames([]);
+    setSelectedImageFiles([]);
     setError("");
     if (fileRef.current) fileRef.current.value = "";
   }
@@ -109,7 +116,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
         setIsFormOpen(false);
         setEditingId(null);
         setForm(emptyForm);
-        setSelectedImageNames([]);
+        setSelectedImageFiles([]);
         setError("");
       }
     };
@@ -127,7 +134,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
     setListError("");
     try {
       let imageUrls = form.imageUrls;
-      const files = Array.from(fileRef.current?.files ?? []);
+      const files = selectedImageFiles;
       if (files.length > 4) throw new Error("Choose no more than four product images.");
       if (files.length > 0) {
         const uploadedUrls: string[] = [];
@@ -191,7 +198,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
       setForm(emptyForm);
       setIsFormOpen(false);
       if (fileRef.current) fileRef.current.value = "";
-      setSelectedImageNames([]);
+      setSelectedImageFiles([]);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Product could not be saved.");
     } finally {
@@ -217,7 +224,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
         setEditingId(null);
         setForm(emptyForm);
         setIsFormOpen(false);
-        setSelectedImageNames([]);
+        setSelectedImageFiles([]);
         if (fileRef.current) fileRef.current.value = "";
       }
     } catch (cause) {
@@ -287,27 +294,60 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
                         const files = Array.from(event.target.files ?? []);
                         if (files.length > 4) {
                           event.target.value = "";
-                          setSelectedImageNames([]);
+                          setSelectedImageFiles([]);
                           setError("Choose no more than four product images.");
                           return;
                         }
-                        setSelectedImageNames(files.map((file) => file.name));
+                        if (files.length === 0) return;
+                        setSelectedImageFiles(files);
                         setError("");
+                        event.target.value = "";
                       }}
                     />
                     <button type="button" onClick={() => fileRef.current?.click()} className={styles.uploadButton}>
                       <Upload size={15} /> Upload images
                     </button>
                     <span className={styles.uploadName}>
-                      {selectedImageNames.length > 0
-                        ? selectedImageNames.join(", ")
+                      {selectedImageFiles.length > 0
+                        ? selectedImageFiles.map((file) => file.name).join(", ")
                         : editingId
                           ? `${form.imageUrls.length} current image${form.imageUrls.length === 1 ? "" : "s"}`
                           : "No images selected"}
                     </span>
                   </span>
-                  <span className="mt-1 block text-xs font-normal text-brand-ink/50">JPG, PNG or WebP, up to 5 MB each. Selecting new files replaces the current image set.</span>
+                  <span className="mt-1 block text-xs font-normal text-brand-ink/50">JPG, PNG or WebP, up to 5 MB each. Images preview immediately and upload when you save. Selecting new files replaces the current image set.</span>
                 </label>
+                {(selectedImagePreviews.length > 0 || form.imageUrls.length > 0) && (
+                  <div role="group" aria-label="Product image previews" className={styles.imagePreviewGrid}>
+                    {selectedImagePreviews.length > 0
+                      ? selectedImagePreviews.map(({ file, url }, index) => (
+                        <div key={`${file.name}-${index}`} className={styles.imagePreview}>
+                          <Image src={url} alt={`Preview of ${file.name}`} fill unoptimized sizes="120px" className="object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => setSelectedImageFiles((current) => current.filter((_, imageIndex) => imageIndex !== index))}
+                            aria-label={`Remove ${file.name}`}
+                            className={styles.removeImageButton}
+                          >
+                            <X size={15} />
+                          </button>
+                        </div>
+                      ))
+                      : form.imageUrls.map((url, index) => (
+                        <div key={`${url}-${index}`} className={styles.imagePreview}>
+                          <Image src={url} alt={`Product image ${index + 1}`} fill unoptimized sizes="120px" className="object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => setField("imageUrls", form.imageUrls.filter((_, imageIndex) => imageIndex !== index))}
+                            aria-label={`Remove product image ${index + 1}`}
+                            className={styles.removeImageButton}
+                          >
+                            <X size={15} />
+                          </button>
+                        </div>
+                      ))}
+                  </div>
+                )}
                 <div className="flex flex-col justify-center gap-3">
                   <label className="flex items-center gap-2 text-sm text-brand-ink/75"><input type="checkbox" checked={form.active} onChange={(event) => setField("active", event.target.checked)} /> Available in shop</label>
                   <label className="flex items-start gap-2 text-sm text-brand-ink/75"><input type="checkbox" checked={form.priceConfirmed} onChange={(event) => setField("priceConfirmed", event.target.checked)} className="mt-1" /> I confirm this price is correct for payment</label>
@@ -392,7 +432,6 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
           })}
           {products.length === 0 && <p className="glass rounded-2xl p-5 text-sm text-brand-ink/60">No products yet. Select “Add product” to create your first listing.</p>}
         </div>
-        <p className="text-xs leading-relaxed text-brand-ink/55">Payments are enabled only for products you mark as active and price-confirmed. Uploads require Supabase Storage to be configured.</p>
       </section>
     </div>
   );

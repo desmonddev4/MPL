@@ -9,7 +9,7 @@
   background: #fff7ed;
   padding: 0.8rem 1rem;
   color: #8a3c0a;
-  font-size: 0.85rem;
+  font-size: 0.975rem;
   line-height: 1.5;
 }
 
@@ -55,7 +55,7 @@
   background: #0a149b;
   padding: 0.55rem 0.85rem;
   color: #fff;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
   transition: background 200ms ease, opacity 200ms ease;
@@ -75,10 +75,47 @@
   min-width: 0;
   overflow: hidden;
   color: rgba(11, 16, 48, 0.55);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.imagePreviewGrid {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.imagePreview {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid rgba(10, 20, 155, 0.12);
+  border-radius: 1rem;
+  background: #eef0ff;
+}
+
+.removeImageButton {
+  position: absolute;
+  z-index: 20;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #b42318;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+
+.removeImageButton:hover {
+  background: #fee4e2;
 }
 
 .productList {
@@ -93,7 +130,7 @@
   background: rgba(10, 20, 155, 0.045);
   padding: 0.75rem;
   color: rgba(11, 16, 48, 0.7);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1.55;
 }
 
@@ -114,7 +151,7 @@
   background: rgba(10, 20, 155, 0.06);
   padding: 0.25rem 0.6rem;
   color: rgba(11, 16, 48, 0.7);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
@@ -134,7 +171,7 @@
   border: 0;
   border-radius: 9999px;
   padding: 0.55rem 0.65rem;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
   transition: background 200ms ease, opacity 200ms ease;
@@ -164,4 +201,7 @@
     padding: 1.75rem;
   }
 
+  .imagePreviewGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

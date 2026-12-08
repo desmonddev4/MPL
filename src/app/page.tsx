@@ -29,10 +29,10 @@ export default async function Home() {
               Serving Ghanaian businesses since {site.founded}
             </div>
             <h1 className="hero-in mt-3 font-display text-[1.875rem] font-medium leading-[1.12] tracking-[-0.04em] text-brand-deep sm:text-4xl xl:text-[2.75rem]" style={{ animationDelay: ".12s" }}>
-              Networks, security and telecoms that keep your business running.
+              Dependable ICT, telecommunications and security infrastructure.
             </h1>
             <p className="hero-in mt-3 max-w-lg text-sm leading-relaxed text-brand-ink/70 sm:text-base" style={{ animationDelay: ".24s" }}>
-              A Telecommunications and ICT solutions company that provides reliable communication infrastructure, networking, security systems and technology solutions to banks, corporate organisations and other institutions.
+              Since 1996, we have designed, supplied, installed and supported networks, PBX systems, CCTV and access control for businesses and institutions.
             </p>
             <div className="hero-in mt-5 flex flex-wrap gap-3" style={{ animationDelay: ".36s" }}>
               <Link href="/quote" className="btn-primary">Request a Quote <ArrowRight size={16} /></Link>

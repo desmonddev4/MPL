@@ -49,7 +49,7 @@
 .heroDate {
   margin: 0 0 22px;
   color: rgba(224, 237, 255, 0.69);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -60,7 +60,7 @@
 .panelEyebrow {
   margin: 0;
   color: #6288ba;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -97,7 +97,7 @@
   max-width: 545px;
   margin: 0;
   color: rgba(229, 239, 251, 0.72);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.75;
 }
 
@@ -118,7 +118,7 @@
   padding: 0 15px;
   border: 1px solid transparent;
   border-radius: 11px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   text-decoration: none;
   transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
@@ -213,7 +213,7 @@
   right: 0;
   bottom: 1px;
   color: rgba(219, 237, 255, 0.54);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -234,7 +234,7 @@
   border-radius: 12px;
   background: rgba(239, 247, 255, 0.75);
   color: #36597e;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -264,7 +264,7 @@
 .sectionTitle {
   margin: 5px 0 0;
   color: #17243b;
-  font-size: 21px;
+  font-size: 23px;
   font-weight: 700;
   letter-spacing: -0.04em;
 }
@@ -275,7 +275,7 @@
   align-items: center;
   gap: 8px;
   color: #426b98;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   text-decoration: none;
   transition: color 150ms ease, gap 150ms ease;
@@ -387,7 +387,7 @@
   z-index: 1;
   margin-top: 16px;
   color: #64758c;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -407,7 +407,7 @@
   z-index: 1;
   margin-top: 5px;
   color: #8a98a9;
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .dashboardGrid {
@@ -437,7 +437,7 @@
 .panelTitle {
   margin: 5px 0 0;
   color: #192940;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.035em;
 }
@@ -456,7 +456,7 @@
 .panelDescription {
   margin: 11px 0 20px;
   color: #8190a2;
-  font-size: 10px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
@@ -492,12 +492,12 @@
   justify-content: space-between;
   margin-bottom: 6px;
   color: #627288;
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .flowText strong {
   color: #243650;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .flowTrack {
@@ -593,12 +593,12 @@
   justify-content: space-between;
   gap: 8px;
   color: #23344c;
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .recentTopLine strong {
   overflow: hidden;
-  font-size: 10px;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -612,7 +612,7 @@
 .recentItem {
   overflow: hidden;
   color: #8190a2;
-  font-size: 9px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -630,7 +630,7 @@
   border-radius: 20px;
   background: #f5f7fa;
   color: #6b7a8c;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -691,12 +691,12 @@
 .emptyRecent strong {
   margin-top: 10px;
   color: #34445a;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .emptyRecent p {
   margin: 4px 0 0;
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .shortcutsPanel {
@@ -765,7 +765,7 @@
 .shortcut strong {
   overflow: hidden;
   color: #34455d;
-  font-size: 10px;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -773,7 +773,7 @@
 .shortcut small {
   overflow: hidden;
   color: #8c99a9;
-  font-size: 9px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -815,13 +815,13 @@
 
 .paymentNotice strong {
   color: #3a526e;
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .paymentNotice p {
   margin: 4px 0 0;
   color: #7e8da0;
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -953,7 +953,7 @@
 
   .heroDate {
     margin-bottom: 17px;
-    font-size: 10px;
+    font-size: 14px;
   }
 
   .heroTitle {
@@ -962,7 +962,7 @@
 
   .heroDescription {
     max-width: 330px;
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .heroVisual {
@@ -980,13 +980,13 @@
   .secondaryAction {
     min-height: 37px;
     padding: 0 11px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .previewNotice {
     flex-wrap: wrap;
     gap: 6px 8px;
-    font-size: 10px;
+    font-size: 14px;
   }
 
   .previewNotice > span:last-child {
@@ -999,11 +999,11 @@
   }
 
   .sectionTitle {
-    font-size: 19px;
+    font-size: 21px;
   }
 
   .viewAll {
-    font-size: 10px;
+    font-size: 14px;
   }
 
   .stats {
@@ -1023,7 +1023,7 @@
 
   .statLabel {
     margin-top: 13px;
-    font-size: 10px;
+    font-size: 14px;
   }
 
   .statValue {
@@ -1031,7 +1031,7 @@
   }
 
   .statNote {
-    font-size: 9px;
+    font-size: 13px;
   }
 
   .panel {

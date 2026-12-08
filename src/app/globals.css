@@ -2,9 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { --brand: #0A149B; --deep: #050A5E; --signal: #3F4FE8; }
+:root {
+  --brand: #0A149B;
+  --deep: #050A5E;
+  --signal: #3F4FE8;
+  --font-display: "Times New Roman", Times, serif;
+  --font-body: "Times New Roman", Times, serif;
+}
 html { scroll-behavior: smooth; }
 body { background: #F3F5FF; color: #0B1030; -webkit-font-smoothing: antialiased; }
+[class*="text-[10px]"],
+[class*="text-[11px]"] { font-size: 0.75rem !important; }
+[class*="text-[12px]"],
+[class*="text-[13px]"] { font-size: 0.875rem !important; }
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 8px; }
 
 @layer components {

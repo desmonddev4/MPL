@@ -40,7 +40,7 @@
   background: rgba(10, 20, 155, 0.055);
   padding: 0.35rem 0.75rem;
   color: #0a149b;
-  font-size: 0.72rem;
+  font-size: 0.85rem;
   font-weight: 750;
   letter-spacing: 0.075em;
   text-transform: uppercase;
@@ -76,7 +76,7 @@
 
 .label {
   color: #10184f;
-  font-size: 0.82rem;
+  font-size: 0.9375rem;
   font-weight: 700;
 }
 
@@ -128,7 +128,7 @@
 .error {
   border-radius: 0.9rem;
   padding: 0.7rem 0.8rem;
-  font-size: 0.82rem;
+  font-size: 0.9375rem;
   line-height: 1.5;
 }
 
@@ -183,7 +183,7 @@
   border-radius: 0.9rem;
   background: rgba(255, 255, 255, 0.72);
   color: #0a149b;
-  font-size: 0.88rem;
+  font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
   transition: background 180ms ease, border-color 180ms ease;
@@ -210,7 +210,7 @@
   gap: 0.45rem;
   margin-top: 1rem;
   color: rgba(11, 16, 48, 0.52);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
 }
 
 @keyframes spin {
@@ -244,7 +244,7 @@
 
   .copy {
     margin-top: 0.2rem;
-    font-size: 0.82rem;
+    font-size: 0.9375rem;
     line-height: 1.35;
   }
 

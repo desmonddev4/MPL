@@ -1,6 +1,6 @@
 export const services = [
   { image: "/media/Windows server administration.jpg", imageAlt: "IT professional monitoring server systems", title: "System consultancy", text: "We turn early ideas into a concept, then into a plan your team can act on." },
-  { image: "/media/157414949471464345.jpg", imageAlt: "Network and server infrastructure with cabling", title: "Networking and structured cabling", text: "LAN designs shaped around your building and the way your staff work." },
+  { image: "/media/Organized Blue-Cable Network Room.png", imageAlt: "Organised blue-cable network room", title: "Networking and structured cabling", text: "LAN designs shaped around your building and the way your staff work." },
   { image: "/media/PABX.jpg", imageAlt: "Office PABX telephone system", title: "PABX & Telephone Systems", text: "Supply, installation and support for PABX and telephone systems tailored to your organisation." },
   { image: "/media/UPS.png", imageAlt: "UPS backup power system", title: "UPS and UPS Batteries", text: "Backup power systems and replacement batteries to keep essential equipment running." },
   { image: "/media/Improve Office Security with Professional Camera Installation.jpg", imageAlt: "Technician installing a CCTV camera", title: "CCTV security engineering", text: "Camera systems that deter crime, protect people and record what happened." },
