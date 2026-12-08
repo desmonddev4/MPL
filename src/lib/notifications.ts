@@ -41,7 +41,11 @@ export async function sendOrderNotification(input: {
   }
 
   try {
-    const messageId = await sendSms({ to: input.recipient, content: input.content });
+    const messageId = await sendSms({
+      to: input.recipient,
+      content: input.content,
+      idempotencyKey: `${input.orderId}:${input.type}`,
+    });
     const { error } = await supabase.from("sms_notifications")
       .update({ status: "sent", provider_message_id: messageId, error_message: null })
       .eq("order_id", input.orderId)

@@ -1,6 +1,6 @@
 # Store checkout and owner dashboard setup
 
-The store uses Supabase for its product/order database, owner authentication and product image storage. Paystack hosts online payments. SMS notifications are recorded by the application, but sending is disabled until the SMS provider is selected and its adapter is integrated. Credentials must remain server-side.
+The store uses Supabase for its product/order database, owner authentication and product image storage. Paystack hosts online payments. SasuSync SMS sending is supported but remains disabled until configured; sandbox mode is the default. Credentials must remain server-side.
 
 ## 1. Configure Supabase
 
@@ -20,11 +20,20 @@ The migrations create products, orders, order items, regional delivery fee setti
 
 Official references: [Initialize a transaction](https://paystack.com/docs/api/transaction/#initialize), [Verify a transaction](https://paystack.com/docs/api/transaction/#verify), and [Webhooks](https://paystack.com/docs/payments/webhooks/).
 
-## 3. SMS integration status
+## 3. SasuSync SMS setup
 
-No SMS vendor has been selected in this project. The current provider adapter intentionally refuses to send messages rather than sending customer phone numbers or order details through an unapproved provider. SMS attempts are recorded as failed so the admin can see that the notifications need setup.
+The server-side adapter supports [SasuSync](https://sms.sasusync.com). In the SasuSync portal, create an API key and register a sender ID. The sender ID must be approved and no longer than 11 characters before live messages can be sent.
 
-When the provider is selected, its server-side adapter must implement the `sendSms` contract in `src/lib/sms-provider.ts`. Configure the provider's required credentials as server-only environment variables, set `SMS_PROVIDER` to the implemented provider name, and verify delivery in that provider's test environment before going live. Do not put API secrets in `NEXT_PUBLIC_*` variables.
+Configure these server-only environment variables:
+
+- `SMS_PROVIDER=sasusync`
+- `SASUSYNC_API_KEY`: the API key from the SasuSync portal. Never expose it to the browser or commit it.
+- `SASUSYNC_SENDER_ID`: your approved sender ID.
+- `SASUSYNC_MODE=sandbox`: the default mode. Sandbox accepts requests for testing but does not deliver SMS or charge credits.
+
+Test in sandbox first. To send real messages, set `SASUSYNC_MODE=live` only after the sender ID is approved and the account is ready; live SMS consumes account credits. The integration uses a stable idempotency key for each order notification so retries do not duplicate accepted messages. See the [SasuSync API documentation](https://sms.sasusync.com/docs/api) for account and sender-ID setup.
+
+Do not put API secrets in `NEXT_PUBLIC_*` variables. Do not run live SMS tests without confirming the recipient and message.
 
 Set `ORDER_NOTIFICATION_PHONE` to the owner's Ghanaian number in international format (for example `+233241234567`). This is the SMS recipient and does not select an SMS vendor.
 
@@ -37,11 +46,12 @@ Copy `.env.local.example` to `.env.local`, then replace every placeholder:
 - `SUPABASE_SERVICE_ROLE_KEY`: server-only Supabase secret key. Never expose it to the browser or commit it.
 - `ADMIN_EMAIL`: the sole owner email permitted to use `/admin`.
 - `PAYSTACK_SECRET_KEY`: Paystack test or live secret key; never expose it to the browser.
-- `SMS_PROVIDER`: remains `unconfigured` until its adapter is implemented.
+- `SMS_PROVIDER`: set to `sasusync` to enable the SasuSync adapter; the example remains `unconfigured`.
+- `SASUSYNC_API_KEY`: SasuSync API key; server-only.
+- `SASUSYNC_SENDER_ID`: approved sender ID, up to 11 characters.
+- `SASUSYNC_MODE`: `sandbox` (default, no delivery or charge) or `live` (real SMS).
 - `ORDER_NOTIFICATION_PHONE`: owner notification destination, in Ghana international format (for example `+233241234567`).
 - Delivery fees are stored per region in Supabase and managed in **Admin → Delivery fees**; they are not environment variables.
-- Provider-specific SMS credentials: add only after selecting the provider, using the provider's server-side variable names.
-
 Restart the Next.js server after changing environment variables.
 
 ## 5. Order and notification behavior
@@ -49,7 +59,7 @@ Restart the Next.js server after changing environment variables.
 - Checkout accepts a customer name, email, Ghanaian phone number, delivery address, region, city and delivery instructions. SMS updates are optional; the customer's choice is recorded, and updates are only sent after an SMS provider is configured.
 - The server loads current product prices from Supabase; it never trusts browser-supplied prices. Unconfirmed prices cannot be paid.
 - Paystack's hosted page collects payment. The signed `charge.success` webhook, the Paystack return callback and the five-minute status reconciliation verify the transaction reference, GHS currency and amount before fulfillment.
-- The intended SMS flow notifies the owner when a new order is recorded, confirms an order to the customer after Paystack verifies payment, and sends a delivery SMS when an authorized owner marks the order delivered. The delivery SMS includes the recorded vehicle registration and driver's phone number. These messages will not send until an SMS provider adapter and credentials are configured.
+- The SMS flow notifies the owner when a new order is recorded, confirms an order to the customer after Paystack verifies payment, and sends a delivery SMS when an authorized owner marks the order delivered. The delivery SMS includes the recorded vehicle registration and driver's phone number. Real messages require `SMS_PROVIDER=sasusync`, valid credentials, an approved sender ID, and `SASUSYNC_MODE=live`.
 - SMS attempts are recorded per order so duplicate payment callbacks do not create duplicate customer messages. Failed owner SMS can be retried from the admin order list. Customer SMS failures are visible in the admin order list.
 - Fulfillment progresses from **Paid → Processing → Out for delivery → Delivered**. Delivery requires a vehicle registration and driver phone.
 - Product availability can be toggled in the dashboard. Delivery fees are configured per Ghana region; unconfigured regions cannot proceed to payment. Automatic stock reservation/tracking, refunds and multi-user staff roles are not included.
@@ -77,4 +87,4 @@ Apply any pending Supabase migrations before deploying the matching code. The pr
 7. Ensure the owner account exists in Supabase Auth and its email matches `ADMIN_EMAIL`. After deployment, sign in at `/admin/login` and confirm dashboard data loads.
 8. Run a complete test-key order on a public staging deployment and verify Paystack redirects back, the webhook is accepted, the order becomes paid only after server-side verification, and order tracking shows the correct result. Do not use a live charge as a health check.
 
-SMS remains optional and disabled until a provider is integrated; checkout does not require SMS consent. Customers who opt in will not receive text updates until that integration is completed. This project has no automatic stock reservation, refund automation, or SMS delivery provider configured.
+SMS remains optional and disabled by default; checkout does not require SMS consent. Customer updates are sent only when the customer opts in. This project has no automatic stock reservation, refund automation, or SMS delivery-report webhook configured.

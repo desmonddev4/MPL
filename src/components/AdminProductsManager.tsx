@@ -274,9 +274,6 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
                     setForm((current) => ({ ...current, price: value, priceConfirmed: current.price === value ? current.priceConfirmed : false }));
                   }} required className="admin-input" />
                 </label>
-                <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Short description
-                  <textarea value={form.description} onChange={(event) => setField("description", event.target.value)} maxLength={1000} rows={2} className="admin-input" />
-                </label>
                 <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Product details
                   <textarea value={form.details} onChange={(event) => setField("details", event.target.value)} maxLength={4000} rows={3} className="admin-input" />
                 </label>
