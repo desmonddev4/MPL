@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
 import { initiatePaystackCheckout } from "@/lib/paystack";
 import { GHANA_REGIONS } from "@/lib/ghana-regions";
@@ -6,6 +6,12 @@ import { normalizeGhanaPhone, isRecord } from "@/lib/order-utils";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase/admin";
 
 type CheckoutLine = { productId: string; quantity: number };
+
+const ORDER_REFERENCE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+function createOrderReference() {
+  return Array.from({ length: 5 }, () => ORDER_REFERENCE_ALPHABET[randomInt(ORDER_REFERENCE_ALPHABET.length)]).join("");
+}
 
 function validText(value: unknown, maxLength: number) {
   return typeof value === "string" && value.trim().length > 0 && value.trim().length <= maxLength;
@@ -102,10 +108,7 @@ export async function POST(request: Request) {
   }
   const subtotal = subtotalCents / 100;
   const total = subtotal;
-  const reference = `MPL${Date.now().toString(36)}${randomBytes(8).toString("hex")}`.slice(0, 32);
-
-  const { data: order, error: orderError } = await supabase.from("orders").insert({
-    reference,
+  const orderDetails = {
     customer_name: payload.name.trim(),
     customer_phone: phone,
     customer_email: email,
@@ -117,9 +120,23 @@ export async function POST(request: Request) {
     subtotal_ghs: subtotal,
     delivery_fee_ghs: 0,
     total_ghs: total,
-  }).select("id").single();
-  if (orderError || !order) {
-    console.error("Could not create checkout order.", orderError);
+  };
+  let reference = "";
+  let order: { id: string } | null = null;
+  let orderError: { code: string; message: string } | null = null;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    reference = createOrderReference();
+    const result = await supabase.from("orders").insert({ reference, ...orderDetails }).select("id").single();
+    if (result.error) {
+      orderError = result.error;
+      if (result.error.code === "23505") continue;
+      break;
+    }
+    order = result.data;
+    if (order) break;
+  }
+  if (!order) {
+    console.error("Could not create checkout order.", orderError ?? "No order was returned.");
     return NextResponse.json({ error: "Your order could not be saved. Please try again." }, { status: 500 });
   }
 

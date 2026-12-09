@@ -13,7 +13,7 @@ import {
   Search,
   Truck,
 } from "lucide-react";
-import { isRecord, validOrderReference } from "@/lib/order-utils";
+import { isRecord, normalizeOrderReference, validOrderReference } from "@/lib/order-utils";
 import styles from "./OrderTracker.module.css";
 
 type TrackedOrder = {
@@ -66,13 +66,13 @@ export default function OrderTracker({ initialReference }: { initialReference: s
   const [loading, setLoading] = useState(false);
 
   const loadOrder = useCallback(async (value: string) => {
-    const orderReference = value.trim();
+    const orderReference = normalizeOrderReference(value);
     setReference(orderReference);
     setOrder(null);
     setError("");
 
     if (!validOrderReference(orderReference)) {
-      setError("Enter the order ID shown in your confirmation SMS. It starts with MPL.");
+      setError("Enter the 5-letter order ID from your confirmation SMS, or the full reference for an older order.");
       return;
     }
 
@@ -123,18 +123,18 @@ export default function OrderTracker({ initialReference }: { initialReference: s
             <span className={styles.lookupIcon}><Search size={18} /></span>
             <div>
               <h2 id="lookup-title">Find your order</h2>
-              <p>Enter your order ID exactly as it appears in the SMS.</p>
+              <p>Enter your order ID as it appears in the SMS.</p>
             </div>
           </div>
           <form className={styles.lookupForm} onSubmit={handleSubmit}>
-            <label htmlFor="order-reference">Order ID / reference</label>
+            <label htmlFor="order-reference">Order ID</label>
             <div className={styles.inputRow}>
               <input
                 id="order-reference"
                 name="reference"
                 type="text"
                 autoComplete="off"
-                placeholder="e.g. MPL..."
+                placeholder="e.g. ABCDE"
                 value={reference}
                 onChange={(event) => setReference(event.target.value)}
                 aria-invalid={Boolean(error)}
@@ -148,7 +148,7 @@ export default function OrderTracker({ initialReference }: { initialReference: s
             {error ? (
               <p className={styles.error} id="tracking-error" role="alert"><AlertCircle size={15} />{error}</p>
             ) : (
-              <p className={styles.helpText} id="reference-help">Your order ID is private to your purchase and is included in our order SMS.</p>
+              <p className={styles.helpText} id="reference-help">New orders use a 5-letter ID. Older orders may have a longer reference.</p>
             )}
           </form>
         </section>

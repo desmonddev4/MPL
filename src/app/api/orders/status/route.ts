@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { reconcileOrderPayment, getOrderByReference } from "@/lib/payments";
-import { validOrderReference } from "@/lib/order-utils";
+import { normalizeOrderReference, validOrderReference } from "@/lib/order-utils";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 export async function GET(request: Request) {
-  const reference = new URL(request.url).searchParams.get("reference") ?? "";
+  const reference = normalizeOrderReference(new URL(request.url).searchParams.get("reference") ?? "");
   if (!validOrderReference(reference)) {
     return NextResponse.json({ error: "A valid order reference is required." }, { status: 400 });
   }

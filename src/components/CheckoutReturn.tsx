@@ -71,7 +71,7 @@ export default function CheckoutReturn({ reference, cancelled }: { reference: st
               <h1 className="mt-5 font-display text-2xl font-semibold text-brand-deep">Order confirmed</h1>
               <p className="mt-2 text-sm text-brand-ink/65">Your payment is confirmed and the order is with our team. We will contact you about delivery.</p>
               <div className="mt-5 rounded-xl bg-white/70 p-4 text-sm">
-                <p><span className="text-brand-ink/55">Order reference:</span> <strong>{order.reference}</strong></p>
+                <p><span className="text-brand-ink/55">Order ID:</span> <strong>{order.reference}</strong></p>
                 <p className="mt-1"><span className="text-brand-ink/55">Paid:</span> <strong>{formatPrice(order.total)}</strong></p>
               </div>
               <p role="status" className={`mt-4 rounded-xl p-3 text-left text-sm ${
@@ -103,7 +103,7 @@ export default function CheckoutReturn({ reference, cancelled }: { reference: st
               <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-red-100 text-red-700"><CircleAlert size={27} /></span>
               <h1 className="mt-5 font-display text-2xl font-semibold text-brand-deep">Payment was not completed</h1>
               <p className="mt-2 text-sm text-brand-ink/65">Your order was not marked as paid. Please return to the cart to try another payment.</p>
-              <p className="mt-3 text-xs text-brand-ink/50">Reference: {reference}</p>
+              <p className="mt-3 text-xs text-brand-ink/50">Order ID: {reference}</p>
               <Link href="/cart" className="btn-primary mt-6">Return to cart</Link>
             </>
           ) : (
@@ -115,7 +115,7 @@ export default function CheckoutReturn({ reference, cancelled }: { reference: st
               <p className="mt-2 text-sm text-brand-ink/65">
                 {message || (awaiting ? "Paystack is confirming your payment. This page will update automatically." : "Your payment is still being confirmed. Check again in a moment.")}
               </p>
-              <p className="mt-3 text-xs text-brand-ink/50">Reference: {reference || "not provided"}</p>
+              <p className="mt-3 text-xs text-brand-ink/50">Order ID: {reference || "not provided"}</p>
               <button type="button" onClick={() => void checkStatus()} disabled={checking || !reference} className="btn-glass mt-6 disabled:opacity-50">
                 <RefreshCw size={15} /> Check status
               </button>

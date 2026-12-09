@@ -16,7 +16,12 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+export function normalizeOrderReference(value: string) {
+  const reference = value.trim();
+  return /^[A-Za-z]{5}$/.test(reference) ? reference.toUpperCase() : reference;
+}
+
 export function validOrderReference(value: string) {
-  return value.length <= 32 && /^MPL[A-Za-z0-9]+$/.test(value);
+  return /^[A-Z]{5}$/.test(value) || (value.length <= 32 && /^MPL[A-Za-z0-9]+$/.test(value));
 }
 
