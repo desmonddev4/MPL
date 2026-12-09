@@ -57,7 +57,7 @@ export default function ShopCatalog({ products }: { products: Product[] }) {
 
   return (
     <div>
-      <div className="glass rounded-2xl p-3 sm:p-4">
+      <div className="glass relative z-10 rounded-2xl p-3 sm:p-4">
         <div className="grid gap-2 md:grid-cols-[1fr_auto]">
           <label className="relative block">
             <span className="sr-only">Search products</span>
