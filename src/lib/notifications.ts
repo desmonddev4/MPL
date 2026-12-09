@@ -1,9 +1,11 @@
 import "server-only";
 
+import { getOrderTrackingUrl } from "@/lib/order-tracking";
+import { formatGhanaPhone, normalizeGhanaPhone } from "@/lib/order-utils";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { sendSms } from "@/lib/sms-provider";
 
-type NotificationType = "owner_order" | "customer_order_confirmed" | "customer_delivered";
+type NotificationType = "owner_order" | "customer_order_confirmed" | "customer_out_for_delivery" | "customer_delivered";
 
 export async function sendOrderNotification(input: {
   orderId: string;
@@ -61,4 +63,28 @@ export async function sendOrderNotification(input: {
     if (updateError) console.error("Could not save the SMS failure status.", updateError);
     return { sent: false, alreadySent: false, error: message };
   }
+}
+
+export async function sendOutForDeliverySms(input: {
+  orderId: string;
+  reference: string;
+  customerPhone: string;
+  smsConsent: boolean;
+  vehicleRegistration: string | null;
+  driverPhone: string | null;
+}) {
+  if (!input.smsConsent) return { sent: false, error: "Customer did not consent to SMS updates." };
+  if (!input.vehicleRegistration || !input.driverPhone) {
+    return { sent: false, error: "Vehicle registration and driver phone are required for the delivery SMS." };
+  }
+  const driverPhone = normalizeGhanaPhone(input.driverPhone);
+  if (!driverPhone) return { sent: false, error: "The saved driver phone number is invalid." };
+
+  const trackingUrl = getOrderTrackingUrl(input.reference);
+  return sendOrderNotification({
+    orderId: input.orderId,
+    type: "customer_out_for_delivery",
+    recipient: input.customerPhone,
+    content: `Your Micro Product order ${input.reference} is out for delivery. Vehicle: ${input.vehicleRegistration}. Driver: ${formatGhanaPhone(driverPhone)}. Track your order: ${trackingUrl}`,
+  });
 }

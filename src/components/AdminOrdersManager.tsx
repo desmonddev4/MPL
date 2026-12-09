@@ -19,6 +19,7 @@ type AdminOrder = {
   region: string;
   delivery_notes: string;
   delivery_rate_agreed: boolean;
+  sms_consent: boolean;
   subtotal_ghs: number;
   delivery_fee_ghs: number;
   total_ghs: number;
@@ -50,12 +51,7 @@ const orderFilters: { id: OrderFilter; label: string }[] = [
   { id: "cancelled", label: "Cancelled / failed" },
 ];
 
-const nextStatuses: Record<string, string[]> = {
-  paid: ["processing"],
-  processing: ["out_for_delivery"],
-  out_for_delivery: ["delivered"],
-  delivered: ["delivered"],
-};
+const editableStatuses = ["processing", "out_for_delivery", "delivered"];
 
 function label(value: string) {
   return value.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
@@ -176,7 +172,7 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
   const [query, setQuery] = useState("");
   const [drafts, setDrafts] = useState<Record<string, { status: string; vehicle: string; driver: string; deliveryRateAgreed: boolean }>>(
     Object.fromEntries(initialOrders.map((order) => [order.id, {
-      status: order.status === "paid" ? "processing" : order.status === "processing" ? "out_for_delivery" : order.status === "out_for_delivery" || order.status === "delivered" ? "delivered" : order.status,
+      status: order.status === "paid" ? "processing" : order.status,
       vehicle: order.vehicle_registration ?? "",
       driver: order.driver_phone ? formatGhanaPhone(order.driver_phone) : "",
       deliveryRateAgreed: order.delivery_rate_agreed,
@@ -227,7 +223,7 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
           : entry));
         setDrafts((current) => ({
           ...current,
-          [order.id]: { ...draft, status: nextStatuses[draft.status]?.[0] ?? draft.status },
+          [order.id]: { ...draft },
         }));
         setMessages((current) => ({
           ...current,
@@ -248,6 +244,9 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Order could not be updated.");
+      const deliveryNotificationType = draft.status === "out_for_delivery"
+        ? "customer_out_for_delivery"
+        : draft.status === "delivered" ? "customer_delivered" : null;
       setOrders((current) => current.map((entry) => entry.id === order.id
         ? {
           ...entry,
@@ -255,21 +254,46 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
           vehicle_registration: draft.vehicle,
           driver_phone: draft.driver,
           delivery_rate_agreed: draft.deliveryRateAgreed,
+          sms_notifications: deliveryNotificationType && order.sms_consent
+            ? [
+              ...(entry.sms_notifications ?? []).filter((sms) => sms.notification_type !== deliveryNotificationType),
+              {
+                notification_type: deliveryNotificationType,
+                status: result.notificationError ? "failed" : "sent",
+                error_message: result.notificationError,
+              },
+            ]
+            : entry.sms_notifications,
         }
         : entry));
       setDrafts((current) => ({
         ...current,
-        [order.id]: { ...draft, status: nextStatuses[draft.status]?.[0] ?? draft.status },
+        [order.id]: { ...draft },
       }));
       setMessages((current) => ({
         ...current,
         [order.id]: result.notificationError
           ? { kind: "error", text: `Order updated, but delivery SMS failed: ${result.notificationError}` }
-          : { kind: "success", text: draft.status === "delivered" ? "Order marked delivered and customer SMS accepted by the configured provider." : "Order status updated." },
+          : {
+            kind: "success",
+            text: draft.status === "delivered"
+              ? "Order marked delivered and customer SMS accepted by the configured provider."
+              : draft.status === "out_for_delivery"
+                ? "Order marked out for delivery and the customer was sent the vehicle and driver details."
+                : "Order status updated.",
+          },
       }));
       showToast(result.notificationError
         ? { title: "Order updated", description: `SMS could not be sent: ${result.notificationError}`, variant: "error" }
-        : { title: draft.status === "delivered" ? "Order delivered" : "Order updated", description: draft.status === "delivered" ? "Customer delivery SMS was accepted by the configured provider." : `Order ${order.reference} status saved.`, variant: "success" });
+        : {
+          title: draft.status === "delivered" ? "Order delivered" : draft.status === "out_for_delivery" ? "Order out for delivery" : "Order updated",
+          description: draft.status === "delivered"
+            ? "Customer delivery SMS was accepted by the configured provider."
+            : draft.status === "out_for_delivery"
+              ? "Customer vehicle and driver details were sent."
+              : `Order ${order.reference} status saved.`,
+          variant: "success",
+        });
     } catch (cause) {
       setMessages((current) => ({
         ...current,
@@ -332,6 +356,33 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
       const message = cause instanceof Error ? cause.message : "Customer confirmation SMS could not be sent.";
       setMessages((current) => ({ ...current, [order.id]: { kind: "error", text: message } }));
       showToast({ title: "Customer SMS failed", description: message, variant: "error" });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function retryDeliverySms(order: AdminOrder) {
+    setBusy(order.id);
+    setMessages((current) => ({ ...current, [order.id]: { kind: "success", text: "" } }));
+    try {
+      const response = await fetch(`/api/admin/orders/${encodeURIComponent(order.id)}/delivery-sms`, { method: "POST" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Delivery SMS could not be sent.");
+      setOrders((current) => current.map((entry) => entry.id === order.id
+        ? {
+          ...entry,
+          sms_notifications: [
+            ...(entry.sms_notifications ?? []).filter((sms) => sms.notification_type !== "customer_out_for_delivery"),
+            { notification_type: "customer_out_for_delivery", status: "sent", error_message: null },
+          ],
+        }
+        : entry));
+      setMessages((current) => ({ ...current, [order.id]: { kind: "success", text: "Vehicle and driver details SMS was accepted by the configured provider." } }));
+      showToast({ title: "Delivery SMS sent", description: `Vehicle and driver details for order ${order.reference} were sent.`, variant: "success" });
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Delivery SMS could not be sent.";
+      setMessages((current) => ({ ...current, [order.id]: { kind: "error", text: message } }));
+      showToast({ title: "Delivery SMS failed", description: message, variant: "error" });
     } finally {
       setBusy(null);
     }
@@ -433,9 +484,10 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
       {filteredOrders.map((order) => {
         const draft = drafts[order.id];
         const orderConfirmationSms = order.sms_notifications?.find((sms) => sms.notification_type === "customer_order_confirmed");
+        const deliveryUpdateSms = order.sms_notifications?.find((sms) => sms.notification_type === "customer_out_for_delivery");
         const deliverySms = order.sms_notifications?.find((sms) => sms.notification_type === "customer_delivered");
         const ownerSms = order.sms_notifications?.find((sms) => sms.notification_type === "owner_order");
-        const statuses = nextStatuses[order.status] ?? [];
+        const statuses = order.payment_status === "paid" ? editableStatuses : [];
         return (
           <article key={order.id} className={styles.order}>
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -515,13 +567,24 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
                     {orderConfirmationSms.status !== "sent" && !readOnly && <button type="button" onClick={() => void retryCustomerSms(order)} disabled={busy !== null} className="ml-2 font-semibold underline disabled:opacity-50">Retry</button>}
                   </p>
                 )}
-                {deliverySms && <p className={`mt-2 text-xs ${deliverySms.status === "sent" ? "text-emerald-700" : "text-red-700"}`}>Delivery SMS: {label(deliverySms.status)}{deliverySms.error_message ? ` — ${deliverySms.error_message}` : ""}</p>}
+                {order.status === "out_for_delivery" && (
+                  <p className={`mt-2 text-xs ${deliveryUpdateSms?.status === "sent" ? "text-emerald-700" : "text-red-700"}`}>
+                    Vehicle and driver SMS: {deliveryUpdateSms ? label(deliveryUpdateSms.status) : order.sms_consent ? "Not sent" : "Not requested"}
+                    {deliveryUpdateSms?.error_message ? ` — ${deliveryUpdateSms.error_message}` : ""}
+                    {!readOnly && order.sms_consent && deliveryUpdateSms?.status !== "sent" && deliveryUpdateSms?.status !== "pending" && (
+                      <button type="button" onClick={() => void retryDeliverySms(order)} disabled={busy !== null} className="ml-2 font-semibold underline disabled:opacity-50">
+                        {deliveryUpdateSms?.status === "failed" ? "Retry" : "Send details"}
+                      </button>
+                    )}
+                  </p>
+                )}
+                {deliverySms && <p className={`mt-2 text-xs ${deliverySms.status === "sent" ? "text-emerald-700" : "text-red-700"}`}>Delivered SMS: {label(deliverySms.status)}{deliverySms.error_message ? ` — ${deliverySms.error_message}` : ""}</p>}
               </div>
             </div>
 
             {statuses.length > 0 && (!readOnly || order.status !== "delivered") && (
               <div className={`mt-5 grid gap-3 border-t border-brand/10 pt-4 sm:items-end ${readOnly ? "sm:grid-cols-[16rem_auto]" : "sm:grid-cols-[1fr_1fr_1fr_auto]"}`}>
-                {!order.delivery_rate_agreed && (order.status === "paid" || order.status === "processing") && (
+                {!order.delivery_rate_agreed && order.payment_status === "paid" && (
                   <label className="flex items-start gap-2 text-xs leading-relaxed text-brand-ink/70 sm:col-span-full">
                     <input
                       type="checkbox"
@@ -529,7 +592,7 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
                       onChange={(event) => updateDraft(order.id, "deliveryRateAgreed", event.target.checked)}
                       className="mt-0.5"
                     />
-                    <span>I called the customer and they agreed to the delivery charge. Required before moving this order to Processing or Out For Delivery.</span>
+                    <span>I called the customer and they agreed to the delivery charge. Required before fulfillment.</span>
                   </label>
                 )}
                 <div className={styles.statusControl}>
@@ -547,11 +610,11 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
                 <button
                   type="button"
                   onClick={() => void save(order)}
-                  disabled={busy === order.id || (!order.delivery_rate_agreed && (order.status === "paid" || order.status === "processing") && !draft?.deliveryRateAgreed)}
+                  disabled={busy === order.id || (!order.delivery_rate_agreed && order.payment_status === "paid" && !draft?.deliveryRateAgreed)}
                   className={`btn-primary !px-4 !py-2.5 disabled:opacity-60 ${readOnly ? styles.previewUpdateButton : ""}`}
                 >
                   {busy === order.id ? <LoaderCircle size={15} className="animate-spin" /> : <Save size={15} />}
-                  {readOnly ? "Preview update" : order.status === "delivered" ? "Retry SMS" : "Update status"}
+                  {readOnly ? "Preview update" : order.status === "delivered" && draft?.status === "delivered" ? "Retry SMS" : "Update status"}
                 </button>
               </div>
             )}

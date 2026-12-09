@@ -1,18 +1,17 @@
 import { NextResponse } from "next/server";
 import { normalizeGhanaPhone, isRecord } from "@/lib/order-utils";
 import { getOrderTrackingUrl } from "@/lib/order-tracking";
-import { sendOrderNotification } from "@/lib/notifications";
+import { sendOrderNotification, sendOutForDeliverySms } from "@/lib/notifications";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getAdminUser } from "@/lib/supabase/server";
 
 type Props = { params: Promise<{ id: string }> };
 type EditableStatus = "processing" | "out_for_delivery" | "delivered";
-const nextStatuses: Record<string, EditableStatus[]> = {
-  paid: ["processing"],
-  processing: ["out_for_delivery"],
-  out_for_delivery: ["delivered"],
-  delivered: ["delivered"],
-};
+const editableStatuses = new Set<string>(["processing", "out_for_delivery", "delivered"]);
+
+function isEditableStatus(value: string): value is EditableStatus {
+  return editableStatuses.has(value);
+}
 
 export async function DELETE(_request: Request, { params }: Props) {
   const user = await getAdminUser();
@@ -49,7 +48,7 @@ export async function PATCH(request: Request, { params }: Props) {
     return NextResponse.json({ error: "Order update must be valid JSON." }, { status: 400 });
   }
   if (!isRecord(payload) || typeof payload.status !== "string" ||
-    !["processing", "out_for_delivery", "delivered"].includes(payload.status)) {
+    !isEditableStatus(payload.status)) {
     return NextResponse.json({ error: "Choose a valid order status." }, { status: 400 });
   }
 
@@ -66,12 +65,8 @@ export async function PATCH(request: Request, { params }: Props) {
     return NextResponse.json({ error: "Only paid orders can move to fulfillment." }, { status: 409 });
   }
 
-  const status = payload.status as EditableStatus;
-  if (!nextStatuses[order.status]?.includes(status)) {
-    return NextResponse.json({ error: "That order status transition is not allowed." }, { status: 409 });
-  }
-  if ((status === "processing" || status === "out_for_delivery") &&
-    !order.delivery_rate_agreed && payload.deliveryRateAgreed !== true) {
+  const status = payload.status;
+  if (!order.delivery_rate_agreed && payload.deliveryRateAgreed !== true) {
     return NextResponse.json({
       error: "Call the customer and record their agreement to the delivery charge before proceeding.",
     }, { status: 409 });
@@ -99,7 +94,22 @@ export async function PATCH(request: Request, { params }: Props) {
   }
 
   let notificationError: string | null = null;
-  if (status === "delivered") {
+  if (status === "out_for_delivery") {
+    try {
+      const result = await sendOutForDeliverySms({
+        orderId: order.id,
+        reference: order.reference,
+        customerPhone: order.customer_phone,
+        smsConsent: order.sms_consent,
+        vehicleRegistration,
+        driverPhone,
+      });
+      notificationError = result.error;
+    } catch (error) {
+      notificationError = error instanceof Error ? error.message : "Customer delivery SMS could not be prepared.";
+      console.error(`Could not prepare out-for-delivery SMS for ${order.reference}.`, error);
+    }
+  } else if (status === "delivered") {
     if (!order.sms_consent) {
       notificationError = "Customer did not consent to SMS updates.";
     } else {
