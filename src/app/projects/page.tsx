@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Cable, Network, Phone } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { PageHero } from "@/components/PagePrimitives";
-import GlassCard from "@/components/GlassCard";
-import { projects } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Projects",
   description: "Selected networking, telecoms and security projects delivered by Micro Product (Gh) Limited.",
 };
-
-const icons = [Cable, Network, Phone];
 
 export default function ProjectsPage() {
   return (
@@ -54,23 +50,12 @@ export default function ProjectsPage() {
 
       <section className="section pt-0">
         <div className="container-x">
-          <div data-scroll-stagger className="grid gap-6 lg:grid-cols-3">
-            {projects.map(({ title, scope }, index) => {
-              const Icon = icons[index % icons.length];
-              return (
-                <GlassCard key={title} reveal className="flex min-h-[330px] flex-col rounded-[2rem] p-7 sm:p-8">
-                  <div className="flex items-start justify-between gap-4">
-                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand/10 text-brand"><Icon size={23} /></span>
-                    <span className="rounded-full bg-brand/5 px-3 py-1 text-xs font-medium text-brand">Project 0{index + 1}</span>
-                  </div>
-                  <h2 className="mt-7 font-display text-2xl font-semibold text-brand-deep">{title}</h2>
-                  <p className="mt-4 flex-1 leading-relaxed text-brand-ink/70">{scope}</p>
-                  <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand">Talk to us about similar work <ArrowUpRight size={16} /></span>
-                </GlassCard>
-              );
-            })}
-          </div>
-          <p data-scroll-reveal className="mt-8 text-sm text-brand-ink/55">Project information is shared here as a brief overview. Contact us for details about a specific requirement.</p>
+          <article data-scroll-reveal className="glass mx-auto w-full max-w-4xl rounded-[2rem] p-7 sm:p-10">
+            <h2 className="font-display text-2xl font-semibold text-brand-deep sm:text-3xl">Projects</h2>
+            <p className="mt-4 text-base leading-relaxed text-brand-ink/70 sm:text-lg">
+              We make bold to state here that we always leave a hallmark of excellence and professionalism wherever we are privileged to offer our services. We build a relationship with all our clients both individuals and corporate bodies.
+            </p>
+          </article>
         </div>
       </section>
     </>
