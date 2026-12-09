@@ -11,7 +11,11 @@ type SendSmsInput = {
 const SASUSYNC_URL = "https://sms.sasusync.com";
 
 export async function sendSms({ to, content, idempotencyKey }: SendSmsInput): Promise<string> {
-  const provider = process.env.SMS_PROVIDER?.trim().toLowerCase();
+  const configuredProvider = process.env.SMS_PROVIDER?.trim().toLowerCase();
+  const apiKey = process.env.SASUSYNC_API_KEY?.trim();
+  const provider = configuredProvider && configuredProvider !== "unconfigured"
+    ? configuredProvider
+    : apiKey ? "sasusync" : configuredProvider;
   if (!provider || provider === "unconfigured") {
     throw new Error("SMS sending is disabled until an SMS provider is selected and configured.");
   }
@@ -19,7 +23,6 @@ export async function sendSms({ to, content, idempotencyKey }: SendSmsInput): Pr
     throw new Error(`SMS provider "${provider}" does not have an integration configured.`);
   }
 
-  const apiKey = process.env.SASUSYNC_API_KEY?.trim();
   const sender = process.env.SASUSYNC_SENDER_ID?.trim();
   const mode = process.env.SASUSYNC_MODE?.trim().toLowerCase() || "sandbox";
   if (!apiKey) throw new Error("SASUSYNC_API_KEY is required to send SMS.");

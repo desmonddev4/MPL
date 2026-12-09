@@ -496,7 +496,7 @@ export default function GlobeHero() {
 
   return (
     <div className="relative w-full">
-      <div ref={wrap} className="relative h-[min(56svh,480px)] min-h-[320px] w-full lg:h-[min(82svh,740px)] lg:w-[calc(100%+2rem)]">
+      <div ref={wrap} className="relative h-[min(50svh,440px)] min-h-[290px] w-full lg:h-[min(70svh,620px)] lg:w-full">
         <canvas
           ref={cv}
           role="img"

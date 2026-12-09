@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import Image from "next/image";
-import { Check, ChevronDown, LoaderCircle, Package, Save, Search, X } from "lucide-react";
+import { Check, ChevronDown, LoaderCircle, Package, Save, Search, Trash2, X } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { formatPrice } from "@/lib/content";
 import { formatGhanaPhone } from "@/lib/order-utils";
@@ -310,6 +310,67 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
     }
   }
 
+  async function retryCustomerSms(order: AdminOrder) {
+    setBusy(order.id);
+    setMessages((current) => ({ ...current, [order.id]: { kind: "success", text: "" } }));
+    try {
+      const response = await fetch(`/api/admin/orders/${encodeURIComponent(order.id)}/customer-sms`, { method: "POST" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Customer confirmation SMS could not be sent.");
+      setOrders((current) => current.map((entry) => entry.id === order.id
+        ? {
+          ...entry,
+          sms_notifications: [
+            ...(entry.sms_notifications ?? []).filter((sms) => sms.notification_type !== "customer_order_confirmed"),
+            { notification_type: "customer_order_confirmed", status: "sent", error_message: null },
+          ],
+        }
+        : entry));
+      setMessages((current) => ({ ...current, [order.id]: { kind: "success", text: "Customer confirmation SMS was accepted by the configured provider." } }));
+      showToast({ title: "Customer SMS sent", description: `Order ${order.reference} confirmation accepted by the configured provider.`, variant: "success" });
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Customer confirmation SMS could not be sent.";
+      setMessages((current) => ({ ...current, [order.id]: { kind: "error", text: message } }));
+      showToast({ title: "Customer SMS failed", description: message, variant: "error" });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function deleteOrder(order: AdminOrder) {
+    if (readOnly || busy) return;
+    const confirmed = window.confirm(
+      `Permanently delete order ${order.reference} for ${order.customer_name}? Its items and SMS records will also be deleted. This cannot be undone.`,
+    );
+    if (!confirmed) return;
+
+    setBusy(order.id);
+    try {
+      const response = await fetch(`/api/admin/orders/${encodeURIComponent(order.id)}`, { method: "DELETE" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Order could not be deleted.");
+
+      setOrders((current) => current.filter((entry) => entry.id !== order.id));
+      setDrafts((current) => {
+        const next = { ...current };
+        delete next[order.id];
+        return next;
+      });
+      setMessages((current) => {
+        const next = { ...current };
+        delete next[order.id];
+        return next;
+      });
+      showToast({ title: "Order deleted", description: `Order ${order.reference} and its records were deleted.`, variant: "success" });
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Order could not be deleted.";
+      setMessages((current) => ({ ...current, [order.id]: { kind: "error", text: message } }));
+      showToast({ title: "Order deletion failed", description: message, variant: "error" });
+    } finally {
+      setBusy(null);
+    }
+  }
+
   return (
     <div className={styles.list}>
       {readOnly && <p className={styles.previewNotice}>Preview mode: status changes can be tested locally, but are not saved and no SMS is sent.</p>}
@@ -386,6 +447,18 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
               <div className="flex gap-2 text-xs">
                 <span className="rounded-full bg-white px-3 py-1.5 font-semibold text-brand-deep">{label(order.status)}</span>
                 <span className={`rounded-full px-3 py-1.5 font-semibold ${order.payment_status === "paid" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>{label(order.payment_status)}</span>
+                {!readOnly && (
+                  <button
+                    type="button"
+                    onClick={() => void deleteOrder(order)}
+                    disabled={busy !== null}
+                    aria-label={`Delete order ${order.reference}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-50"
+                  >
+                    {busy === order.id ? <LoaderCircle size={14} className="animate-spin" /> : <Trash2 size={14} />}
+                    Delete
+                  </button>
+                )}
               </div>
             </div>
 
@@ -436,7 +509,12 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
                     {ownerSms.status !== "sent" && !readOnly && <button type="button" onClick={() => void retryOwnerSms(order)} disabled={busy === order.id} className="ml-2 font-semibold underline disabled:opacity-50">Retry</button>}
                   </p>
                 )}
-                {orderConfirmationSms && <p className={`mt-2 text-xs ${orderConfirmationSms.status === "sent" ? "text-emerald-700" : "text-red-700"}`}>Customer order SMS: {label(orderConfirmationSms.status)}{orderConfirmationSms.error_message ? ` — ${orderConfirmationSms.error_message}` : ""}</p>}
+                {orderConfirmationSms && (
+                  <p className={`mt-2 text-xs ${orderConfirmationSms.status === "sent" ? "text-emerald-700" : "text-red-700"}`}>
+                    Customer order SMS: {label(orderConfirmationSms.status)}{orderConfirmationSms.error_message ? ` — ${orderConfirmationSms.error_message}` : ""}
+                    {orderConfirmationSms.status !== "sent" && !readOnly && <button type="button" onClick={() => void retryCustomerSms(order)} disabled={busy !== null} className="ml-2 font-semibold underline disabled:opacity-50">Retry</button>}
+                  </p>
+                )}
                 {deliverySms && <p className={`mt-2 text-xs ${deliverySms.status === "sent" ? "text-emerald-700" : "text-red-700"}`}>Delivery SMS: {label(deliverySms.status)}{deliverySms.error_message ? ` — ${deliverySms.error_message}` : ""}</p>}
               </div>
             </div>

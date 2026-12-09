@@ -14,6 +14,30 @@ const nextStatuses: Record<string, EditableStatus[]> = {
   delivered: ["delivered"],
 };
 
+export async function DELETE(_request: Request, { params }: Props) {
+  const user = await getAdminUser();
+  if (!user) return NextResponse.json({ error: "Admin sign-in required." }, { status: 401 });
+
+  const { id } = await params;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    return NextResponse.json({ error: "Invalid order id." }, { status: 400 });
+  }
+
+  const { data: deleted, error } = await getSupabaseAdmin()
+    .from("orders")
+    .delete()
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
+  if (error) {
+    console.error("Could not delete order.", error);
+    return NextResponse.json({ error: "Order could not be deleted." }, { status: 500 });
+  }
+  if (!deleted) return NextResponse.json({ error: "Order not found." }, { status: 404 });
+
+  return NextResponse.json({ deleted: true });
+}
+
 export async function PATCH(request: Request, { params }: Props) {
   const user = await getAdminUser();
   if (!user) return NextResponse.json({ error: "Admin sign-in required." }, { status: 401 });

@@ -6,8 +6,9 @@ import {
 } from "lucide-react";
 import GlassCard from "@/components/GlassCard";
 import GlobeHero from "@/components/GlobeHero";
+import HomeServices from "@/components/HomeServices";
 import { site } from "@/lib/site";
-import { projects, services } from "@/lib/content";
+import { projects } from "@/lib/content";
 import { getLatestStoreProducts } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -53,41 +54,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SERVICES */}
-      <section className="section !py-12 sm:!py-16">
-        <div className="container-x">
-          <div data-scroll-reveal className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-3xl font-semibold tracking-tight text-brand-deep sm:text-4xl">What we do</h2>
-              <p className="mt-3 text-base text-brand-ink/70">From the first consultation to the last cable, one team handles design, supply, installation and support.</p>
-            </div>
-            <Link href="/services" className="btn-glass self-start md:self-auto">All services <ArrowUpRight size={16} /></Link>
-          </div>
-
-          <div data-scroll-stagger className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map(({ image, imageAlt, title, text }) => (
-              <GlassCard key={title} href="/services" reveal className="flex flex-col rounded-[2rem] border border-white bg-white p-4 shadow-xl shadow-brand/10 sm:p-5">
-                <div className="product-media relative aspect-[4/3] w-full bg-brand-mist">
-                  <Image
-                    src={image}
-                    alt={imageAlt}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col px-2 pb-2 pt-5">
-                  <h3 className="font-display text-xl font-semibold text-brand-deep">{title}</h3>
-                  <p className="mt-3 leading-relaxed text-brand-ink/70">{text}</p>
-                  <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand">
-                    Learn more <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1.5" />
-                  </span>
-                </div>
-              </GlassCard>
-            ))}
-          </div>
-        </div>
-      </section>
+      <HomeServices />
 
       {/* FIELD WORK */}
       <section className="section bg-brand-mist/60 !py-12 sm:!py-16">
