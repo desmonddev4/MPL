@@ -48,7 +48,7 @@ export default function AboutPage() {
             <p className="text-xs font-semibold uppercase tracking-[.16em] text-brand-signal">Who we are</p>
             <h2 className="mt-3 font-display text-3xl font-semibold text-brand-deep sm:text-4xl">A practical partner for connected businesses.</h2>
             <p className="mt-5 leading-relaxed text-brand-ink/70">
-              We are pleased to introduce our company Micro Product Ghana, a Limited Liability Company registered on 28th March 1996 to carry out business in all branches of the Computer Industry, Telecommunications, Securities Engineering and Protection Service.
+              Our operations include Local Area Network (LAN) design and implementation, development, and implementation for Unifi Communication. Internet and Intranet Services and solutions, IT and Telecommunication, consultancy services, supply and installation of IP PBX Telephone equipment, CCTV Installation, IT Support Services, Access Control and DSTV Installation.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
@@ -71,7 +71,7 @@ export default function AboutPage() {
           <div data-scroll-reveal className="glass flex flex-col justify-center rounded-[2rem] p-7 sm:p-9">
             <p className="text-xs font-semibold uppercase tracking-[.16em] text-brand-signal">On site</p>
             <h2 className="mt-3 font-display text-2xl font-semibold leading-tight text-brand-deep sm:text-3xl">
-              Practical expertise, from installation to ongoing support.
+              Practical expertise, from installation to support.
             </h2>
             <p className="mt-4 leading-relaxed text-brand-ink/70">
               Our team works directly with customers to install, maintain and support the systems that keep their workplaces connected.

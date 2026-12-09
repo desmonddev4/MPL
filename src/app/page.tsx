@@ -28,7 +28,7 @@ export default function Home() {
               Serving Ghanaian businesses since {site.founded}
             </div>
             <h1 className="hero-in mt-3 font-display text-[1.875rem] font-medium leading-[1.12] tracking-[-0.04em] text-brand-deep sm:text-4xl xl:text-[2.75rem]" style={{ animationDelay: ".12s" }}>
-              Dependable ICT, Telecommunications and Security infrastructure.
+              Dependable ICT, Telecommunications and Security Infrastructure.
             </h1>
             <p className="hero-in mt-3 max-w-lg text-sm leading-relaxed text-brand-ink/70 sm:text-base" style={{ animationDelay: ".24s" }}>
               Since 1996, we have designed, supplied, installed and supported networks, PABX systems, CCTV and access control for businesses and institutions.
