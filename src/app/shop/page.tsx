@@ -96,7 +96,7 @@ const css = `
 
 /* catalog shell */
 .shop-page .sp-shell {
-  margin-top: 1rem; padding: .55rem; border-radius: 1.35rem;
+  position: relative; z-index: 20; margin-top: 1rem; padding: .55rem; border-radius: 1.35rem;
   background: rgba(255,255,255,.45); border: 1px solid rgba(255,255,255,.75);
   -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
   box-shadow: 0 20px 60px -24px rgba(10,20,155,.25), inset 0 1px 0 rgba(255,255,255,.9);
