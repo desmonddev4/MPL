@@ -173,7 +173,7 @@ export default function CartDrawer() {
                 <strong className="font-display text-xl text-brand-deep">{formatPrice(subtotal)}</strong>
               </div>
               <p className="mt-2 text-[11px] leading-relaxed text-brand-ink/55">
-                {pricesConfirmed ? "Any configured delivery fee is shown during checkout." : "Sample prices only; the owner must confirm them before payment."}
+                {pricesConfirmed ? "Delivery charges are agreed with you by phone before dispatch and are not included in online payment." : "Sample prices only; the owner must confirm them before payment."}
               </p>
               <Link
                 href="/checkout"

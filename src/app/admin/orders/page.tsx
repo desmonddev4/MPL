@@ -71,7 +71,7 @@ export default async function AdminOrdersPage() {
           <header className={styles.header}>
             <p className={styles.eyebrow}>Store management</p>
             <h1 className={styles.title}>Orders</h1>
-            <p className={styles.description}>Review payments, contact customers, and record dispatch and delivery details.</p>
+            <p className={styles.description}>Review payments, call customers to agree delivery charges, then record dispatch and delivery details.</p>
           </header>
           <AdminOrdersManager initialOrders={orders} readOnly={user.preview} />
         </div>

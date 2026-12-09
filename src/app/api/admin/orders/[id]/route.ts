@@ -31,7 +31,7 @@ export async function PATCH(request: Request, { params }: Props) {
 
   const supabase = getSupabaseAdmin();
   const { data: order, error: orderError } = await supabase.from("orders")
-    .select("id, reference, status, payment_status, sms_consent, customer_name, customer_phone, vehicle_registration, driver_phone")
+    .select("id, reference, status, payment_status, delivery_rate_agreed, sms_consent, customer_name, customer_phone, vehicle_registration, driver_phone")
     .eq("id", id).maybeSingle();
   if (orderError) {
     console.error("Could not load order for update.", orderError);
@@ -46,6 +46,12 @@ export async function PATCH(request: Request, { params }: Props) {
   if (!nextStatuses[order.status]?.includes(status)) {
     return NextResponse.json({ error: "That order status transition is not allowed." }, { status: 409 });
   }
+  if ((status === "processing" || status === "out_for_delivery") &&
+    !order.delivery_rate_agreed && payload.deliveryRateAgreed !== true) {
+    return NextResponse.json({
+      error: "Call the customer and record their agreement to the delivery charge before proceeding.",
+    }, { status: 409 });
+  }
 
   const vehicleRegistration = typeof payload.vehicleRegistration === "string"
     ? payload.vehicleRegistration.trim().toUpperCase() : order.vehicle_registration;
@@ -58,7 +64,8 @@ export async function PATCH(request: Request, { params }: Props) {
     if (!driverPhone) return NextResponse.json({ error: "Enter a valid Ghanaian driver phone number." }, { status: 400 });
   }
 
-  const update: Record<string, string> = { status };
+  const update: Record<string, string | boolean> = { status };
+  if (payload.deliveryRateAgreed === true) update.delivery_rate_agreed = true;
   if (vehicleRegistration) update.vehicle_registration = vehicleRegistration;
   if (driverPhone) update.driver_phone = driverPhone;
   const { error: updateError } = await supabase.from("orders").update(update).eq("id", id);

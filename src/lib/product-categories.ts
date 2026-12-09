@@ -3,6 +3,7 @@ export const PRODUCT_CATEGORIES = [
   "Networking",
   "PABX & Telephone Systems",
   "UPS & UPS Batteries",
+  "Back Up",
   "CCTV & Security",
   "Access Control",
   "DSTV",
@@ -10,4 +11,5 @@ export const PRODUCT_CATEGORIES = [
   "IT Support",
   "Computer Hardware",
   "Peripherals & Accessories",
+  "Others",
 ] as const;

@@ -18,6 +18,7 @@ type AdminOrder = {
   city: string;
   region: string;
   delivery_notes: string;
+  delivery_rate_agreed: boolean;
   subtotal_ghs: number;
   delivery_fee_ghs: number;
   total_ghs: number;
@@ -173,11 +174,12 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
   const [orders, setOrders] = useState(initialOrders);
   const [activeFilter, setActiveFilter] = useState<OrderFilter>("all");
   const [query, setQuery] = useState("");
-  const [drafts, setDrafts] = useState<Record<string, { status: string; vehicle: string; driver: string }>>(
+  const [drafts, setDrafts] = useState<Record<string, { status: string; vehicle: string; driver: string; deliveryRateAgreed: boolean }>>(
     Object.fromEntries(initialOrders.map((order) => [order.id, {
       status: order.status === "paid" ? "processing" : order.status === "processing" ? "out_for_delivery" : order.status === "out_for_delivery" || order.status === "delivered" ? "delivered" : order.status,
       vehicle: order.vehicle_registration ?? "",
       driver: order.driver_phone ? formatGhanaPhone(order.driver_phone) : "",
+      deliveryRateAgreed: order.delivery_rate_agreed,
     }])),
   );
   const [busy, setBusy] = useState<string | null>(null);
@@ -203,7 +205,7 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
   const activeFulfillmentCount = orders.filter((order) => ["paid", "processing", "out_for_delivery"].includes(order.status) && order.payment_status === "paid").length;
   const deliveredCount = orders.filter((order) => order.status === "delivered").length;
 
-  function updateDraft(id: string, field: "status" | "vehicle" | "driver", value: string) {
+  function updateDraft(id: string, field: "status" | "vehicle" | "driver" | "deliveryRateAgreed", value: string | boolean) {
     setDrafts((current) => ({ ...current, [id]: { ...current[id], [field]: value } }));
   }
 
@@ -215,7 +217,13 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
     try {
       if (readOnly) {
         setOrders((current) => current.map((entry) => entry.id === order.id
-          ? { ...entry, status: draft.status, vehicle_registration: draft.vehicle, driver_phone: draft.driver }
+          ? {
+            ...entry,
+            status: draft.status,
+            vehicle_registration: draft.vehicle,
+            driver_phone: draft.driver,
+            delivery_rate_agreed: draft.deliveryRateAgreed,
+          }
           : entry));
         setDrafts((current) => ({
           ...current,
@@ -231,12 +239,23 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
       const response = await fetch(`/api/admin/orders/${encodeURIComponent(order.id)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: draft.status, vehicleRegistration: draft.vehicle, driverPhone: draft.driver }),
+        body: JSON.stringify({
+          status: draft.status,
+          vehicleRegistration: draft.vehicle,
+          driverPhone: draft.driver,
+          deliveryRateAgreed: draft.deliveryRateAgreed,
+        }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Order could not be updated.");
       setOrders((current) => current.map((entry) => entry.id === order.id
-        ? { ...entry, status: draft.status, vehicle_registration: draft.vehicle, driver_phone: draft.driver }
+        ? {
+          ...entry,
+          status: draft.status,
+          vehicle_registration: draft.vehicle,
+          driver_phone: draft.driver,
+          delivery_rate_agreed: draft.deliveryRateAgreed,
+        }
         : entry));
       setDrafts((current) => ({
         ...current,
@@ -396,9 +415,13 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
                   ))}
                 </ul>
                 <div className="mt-3 border-t border-brand/10 pt-3 text-sm text-brand-deep">
-                  <p className="flex justify-between"><span>Subtotal</span><strong>{formatPrice(Number(order.subtotal_ghs))}</strong></p>
-                  <p className="mt-1 flex justify-between"><span>Delivery</span><strong>{formatPrice(Number(order.delivery_fee_ghs))}</strong></p>
-                  <p className="mt-2 flex justify-between font-semibold"><span>Total</span><strong>{formatPrice(Number(order.total_ghs))}</strong></p>
+                  <p className="flex justify-between"><span>Products</span><strong>{formatPrice(Number(order.subtotal_ghs))}</strong></p>
+                  <p className="mt-1 flex justify-between gap-2"><span>Delivery charge</span><strong className="text-right">
+                    {Number(order.delivery_fee_ghs) > 0
+                      ? `${formatPrice(Number(order.delivery_fee_ghs))} (Previous order)`
+                      : order.delivery_rate_agreed ? "Agreed By Phone" : "To Be Agreed By Phone"}
+                  </strong></p>
+                  <p className="mt-2 flex justify-between font-semibold"><span>Paid Online</span><strong>{formatPrice(Number(order.total_ghs))}</strong></p>
                 </div>
               </div>
               <div className="text-sm text-brand-ink/70">
@@ -420,6 +443,17 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
 
             {statuses.length > 0 && (!readOnly || order.status !== "delivered") && (
               <div className={`mt-5 grid gap-3 border-t border-brand/10 pt-4 sm:items-end ${readOnly ? "sm:grid-cols-[16rem_auto]" : "sm:grid-cols-[1fr_1fr_1fr_auto]"}`}>
+                {!order.delivery_rate_agreed && (order.status === "paid" || order.status === "processing") && (
+                  <label className="flex items-start gap-2 text-xs leading-relaxed text-brand-ink/70 sm:col-span-full">
+                    <input
+                      type="checkbox"
+                      checked={draft?.deliveryRateAgreed ?? false}
+                      onChange={(event) => updateDraft(order.id, "deliveryRateAgreed", event.target.checked)}
+                      className="mt-0.5"
+                    />
+                    <span>I called the customer and they agreed to the delivery charge. Required before moving this order to Processing or Out For Delivery.</span>
+                  </label>
+                )}
                 <div className={styles.statusControl}>
                   <span>Set order status</span>
                   {draft && <StatusDropdown value={draft.status} options={statuses} onChange={(value) => updateDraft(order.id, "status", value)} />}
@@ -432,7 +466,12 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
                     <input type="tel" value={draft?.driver ?? ""} onChange={(event) => updateDraft(order.id, "driver", event.target.value)} placeholder="+233 24 123 4567" className="admin-input" />
                   </label>
                 </>}
-                <button type="button" onClick={() => void save(order)} disabled={busy === order.id} className={`btn-primary !px-4 !py-2.5 disabled:opacity-60 ${readOnly ? styles.previewUpdateButton : ""}`}>
+                <button
+                  type="button"
+                  onClick={() => void save(order)}
+                  disabled={busy === order.id || (!order.delivery_rate_agreed && (order.status === "paid" || order.status === "processing") && !draft?.deliveryRateAgreed)}
+                  className={`btn-primary !px-4 !py-2.5 disabled:opacity-60 ${readOnly ? styles.previewUpdateButton : ""}`}
+                >
                   {busy === order.id ? <LoaderCircle size={15} className="animate-spin" /> : <Save size={15} />}
                   {readOnly ? "Preview update" : order.status === "delivered" ? "Retry SMS" : "Update status"}
                 </button>

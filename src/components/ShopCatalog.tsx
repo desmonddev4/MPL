@@ -8,6 +8,7 @@ import { useCart } from "@/components/CartProvider";
 import { useToast } from "@/components/ToastProvider";
 import { formatPrice, type Product } from "@/lib/content";
 import CustomSelect from "@/components/CustomSelect";
+import { PRODUCT_CATEGORIES } from "@/lib/product-categories";
 
 type SortOrder = "featured" | "price-low" | "price-high" | "name";
 
@@ -19,14 +20,24 @@ export default function ShopCatalog({ products }: { products: Product[] }) {
   const [sortOrder, setSortOrder] = useState<SortOrder>("featured");
   const [announcement, setAnnouncement] = useState("");
 
-  const categories = useMemo(
-    () => ["All categories", ...new Set(products.map((product) => product.category))],
-    [products],
-  );
+  const categories = useMemo(() => {
+    const labelsByCategory = new Map<string, string>();
+    for (const label of PRODUCT_CATEGORIES) {
+      labelsByCategory.set(label.toLocaleLowerCase(), label);
+    }
+    for (const product of products) {
+      const label = product.category.trim();
+      const key = label.toLocaleLowerCase();
+      if (!key) continue;
+      if (!labelsByCategory.has(key)) labelsByCategory.set(key, label);
+    }
+    return ["All categories", ...labelsByCategory.values()];
+  }, [products]);
   const visibleProducts = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
     const result = products.filter((product) => {
-      const matchesCategory = category === "All categories" || product.category === category;
+      const matchesCategory = category === "All categories" ||
+        product.category.trim().toLocaleLowerCase() === category.toLocaleLowerCase();
       const searchableText = `${product.title} ${product.text} ${product.category}`.toLocaleLowerCase();
       return matchesCategory && (!normalizedQuery || searchableText.includes(normalizedQuery));
     });
@@ -55,7 +66,7 @@ export default function ShopCatalog({ products }: { products: Product[] }) {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search laptops, networking, CCTV..."
+              placeholder="Search networking, telephone systems, CCTV..."
               className="h-10 w-full rounded-xl border border-brand/10 bg-white/80 pl-10 pr-10 text-xs text-brand-deep outline-none transition placeholder:text-brand-ink/45 focus:border-brand/40 focus:ring-4 focus:ring-brand/10 sm:text-sm"
             />
             {query && (
@@ -84,18 +95,14 @@ export default function ShopCatalog({ products }: { products: Product[] }) {
           </div>
         </div>
 
-        <div className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Filter products by category">
-          {categories.map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setCategory(item)}
-              aria-pressed={category === item}
-              className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${category === item ? "bg-brand text-white shadow-md shadow-brand/20" : "bg-white/70 text-brand-ink/65 hover:bg-white hover:text-brand"}`}
-            >
-              {item}
-            </button>
-          ))}
+        <div className="mt-2.5 max-w-sm">
+          <CustomSelect
+            value={category}
+            ariaLabel="Filter products by category"
+            className="h-11"
+            onChange={setCategory}
+            options={categories.map((item) => ({ value: item, label: item }))}
+          />
         </div>
       </div>
 

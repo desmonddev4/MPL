@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, Cpu, Network, Printer, ShieldCheck, Truck, BadgeCheck, Headset } from "lucide-react";
+import { ArrowUpRight, KeyRound, Network, Phone, ShieldCheck, Truck, BadgeCheck, Headset } from "lucide-react";
 import ShopCatalog from "@/components/ShopCatalog";
 import { getStoreProducts } from "@/lib/store";
 
@@ -8,14 +8,14 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Shop",
-  description: "Browse business computers, networking equipment, printers and CCTV products from Micro Product in Accra.",
+  description: "Browse networking equipment, telephone systems, CCTV and access control products from Micro Product in Accra.",
 };
 
 const categories = [
-  { icon: Cpu, label: "Computers" },
   { icon: Network, label: "Networking" },
-  { icon: Printer, label: "Printers & accessories" },
+  { icon: Phone, label: "PABX & telephone systems" },
   { icon: ShieldCheck, label: "CCTV & security" },
+  { icon: KeyRound, label: "Access control" },
 ];
 
 const perks = [
@@ -154,7 +154,7 @@ export default async function ShopPage() {
               Business technology, <span>ready to order.</span>
             </h1>
             <p className="sp-lead sp-in" style={{ animationDelay: ".2s" }}>
-              Browse computers, networking equipment, printers and CCTV products from our Accra team.
+              Browse networking equipment, telephone systems, CCTV and access control products from our Accra team.
             </p>
             <div className="sp-chips sp-in" style={{ animationDelay: ".3s" }}>
               {categories.map(({ icon: Icon, label }) => (

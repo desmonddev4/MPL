@@ -48,7 +48,7 @@ export default function AboutPage() {
             <p className="text-xs font-semibold uppercase tracking-[.16em] text-brand-signal">Who we are</p>
             <h2 className="mt-3 font-display text-3xl font-semibold text-brand-deep sm:text-4xl">A practical partner for connected businesses.</h2>
             <p className="mt-5 leading-relaxed text-brand-ink/70">
-              Our operations include Local Area Network (LAN) design and implementation, development, and implementation for Unifi Communication. Internet and Intranet Services and solutions, IT and Telecommunication, consultancy services, supply and installation of IP PBX Telephone equipment, CCTV Installation, IT Support Services, Access Control and DSTV Installation.
+              Our operations include Local Area Network (LAN), design and implementation, development and implementation for Unifi Communication, Internet and Intranet Services and solutions, IT and Telecommunication, consultancy services, supply and installation of IP PBX Telephone equipment, CCTV Installation, IT Support Services, Access Control and DSTV Installation.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
@@ -74,7 +74,7 @@ export default function AboutPage() {
               Practical expertise, from installation to support.
             </h2>
             <p className="mt-4 leading-relaxed text-brand-ink/70">
-              Our team works directly with customers to install, maintain and support the systems that keep their workplaces connected.
+              Our team works directly with customers to install, maintain and support systems that keep their workplaces connected.
             </p>
           </div>
           <figure data-scroll-reveal className="group relative min-h-64 overflow-hidden rounded-[2rem] border border-white/75 bg-brand-deep shadow-xl shadow-brand-deep/10 sm:min-h-[350px]">

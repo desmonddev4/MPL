@@ -16,7 +16,7 @@ export default function DeliveryPage() {
           title: "Delivery arrangements",
           paragraphs: [
             "Enter a complete delivery address, city, region and any useful directions at checkout. Our team will contact you using the details provided to confirm the delivery arrangements and expected timing. Delivery availability and timing depend on the destination, product and agreed arrangements; we do not promise a fixed delivery time on this page.",
-            "Delivery fees vary by region and are shown in your order total before you continue to Paystack. If your region is unavailable at checkout, contact us to confirm delivery availability and pricing.",
+            "The delivery charge is not included in the online product payment. After an order is placed, our team will contact you to explain the delivery charge. We will proceed with delivery only after you agree to it.",
             "Please make sure your phone number is reachable and that someone can receive the order at the agreed location. Contact us promptly if your address or availability changes. If a delivery attempt cannot be completed, we will contact you to agree on next steps; additional delivery arrangements or costs may need to be discussed.",
           ],
         },

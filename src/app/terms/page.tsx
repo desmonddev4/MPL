@@ -30,7 +30,7 @@ export default function TermsPage() {
           paragraphs: [
             "Prices displayed as indicative or sample prices are not confirmed offers to sell. Online payment is available only for products that the store marks as active and price-confirmed. Availability and final delivery arrangements remain subject to confirmation.",
             "Submitting checkout details creates an order record and starts a payment attempt; it does not mean payment has succeeded. An order is treated as paid only after our server independently verifies the successful Paystack transaction, reference, currency and amount.",
-            "The delivery fee for the selected region is included in the amount shown by Paystack before payment. If your region is unavailable at checkout, contact us to confirm delivery availability and pricing.",
+            "Paystack collects payment for the products only. Our team will contact you after you place an order to explain the delivery charge. Delivery will proceed only after you agree to the charge; it is not included in the online payment.",
           ],
         },
         {

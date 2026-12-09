@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, LoaderCircle, ShieldCheck } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
 import { formatPrice } from "@/lib/content";
-import { GHANA_REGIONS, type DeliveryFeeRecord } from "@/lib/delivery-regions";
+import { GHANA_REGIONS } from "@/lib/ghana-regions";
 import { useStoreProducts } from "@/lib/useStoreProducts";
 import CustomSelect from "@/components/CustomSelect";
 
@@ -14,9 +14,6 @@ export default function CheckoutForm() {
   const { products, loading: loadingProducts, error: loadError } = useStoreProducts();
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [deliveryFees, setDeliveryFees] = useState<DeliveryFeeRecord[]>([]);
-  const [loadingDeliveryFees, setLoadingDeliveryFees] = useState(true);
-  const [deliveryFeeError, setDeliveryFeeError] = useState("");
   const [selectedRegion, setSelectedRegion] = useState("");
   const cartLines = useMemo(() => items.flatMap((item) => {
     const product = products.find((entry) => entry.id === item.productId);
@@ -24,38 +21,10 @@ export default function CheckoutForm() {
   }), [items, products]);
   const subtotal = cartLines.reduce((sum, item) => sum + item.product.priceGhs * item.quantity, 0);
   const allPricesConfirmed = cartLines.length > 0 && cartLines.every(({ product }) => product.priceConfirmed);
-  const selectedDeliveryFee = deliveryFees.find((fee) => fee.region === selectedRegion)?.feeGhs ?? null;
-  const deliveryFeeConfigured = selectedDeliveryFee !== null;
-
-  useEffect(() => {
-    const controller = new AbortController();
-    async function loadDeliveryFees() {
-      try {
-        const response = await fetch("/api/delivery-fees", { cache: "no-store", signal: controller.signal });
-        const result = await response.json() as { fees?: DeliveryFeeRecord[]; error?: string };
-        if (!response.ok || !Array.isArray(result.fees)) {
-          throw new Error(result.error || "Delivery fees could not be loaded.");
-        }
-        setDeliveryFees(result.fees);
-      } catch (cause) {
-        if (cause instanceof Error && cause.name === "AbortError") return;
-        setDeliveryFeeError(cause instanceof Error ? cause.message : "Delivery fees could not be loaded.");
-      } finally {
-        if (!controller.signal.aborted) setLoadingDeliveryFees(false);
-      }
-    }
-
-    void loadDeliveryFees();
-    return () => controller.abort();
-  }, []);
 
   async function submitCheckout(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    if (!deliveryFeeConfigured) {
-      setError("Select a region with a configured delivery fee before continuing.");
-      return;
-    }
     setSubmitting(true);
     const formData = new FormData(event.currentTarget);
     const body = {
@@ -87,7 +56,7 @@ export default function CheckoutForm() {
     }
   }
 
-  if (!hydrated || loadingProducts || loadingDeliveryFees) {
+  if (!hydrated || loadingProducts) {
     return <p className="glass rounded-2xl p-8 text-center text-sm text-brand-ink/65">Loading checkout...</p>;
   }
 
@@ -109,7 +78,7 @@ export default function CheckoutForm() {
       <form onSubmit={submitCheckout} className="glass rounded-3xl p-5 sm:p-7">
         <Link href="/cart" className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline"><ArrowLeft size={15} /> Back to cart</Link>
         <h2 className="mt-5 font-display text-xl font-semibold text-brand-deep">Delivery and contact details</h2>
-        <p className="mt-1 text-sm text-brand-ink/60">We use these details to deliver your order and contact you about it.</p>
+        <p className="mt-1 text-sm text-brand-ink/60">We use these details to deliver your order and call you to agree on the delivery charge before dispatch.</p>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Full name
@@ -136,14 +105,7 @@ export default function CheckoutForm() {
               ariaLabel="Region"
               className="mt-1.5"
               onChange={setSelectedRegion}
-              options={GHANA_REGIONS.map((region) => {
-                const fee = deliveryFees.find((item) => item.region === region)?.feeGhs ?? null;
-                return {
-                  value: region,
-                  label: fee === null ? `${region} — Delivery Unavailable` : `${region} — ${formatPrice(fee)}`,
-                  disabled: fee === null,
-                };
-              })}
+              options={GHANA_REGIONS.map((region) => ({ value: region, label: region }))}
             />
           </div>
           <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Delivery instructions <span className="font-normal text-brand-ink/50">(optional)</span>
@@ -156,15 +118,12 @@ export default function CheckoutForm() {
         </div>
 
         {error && <p role="alert" className="mt-4 rounded-xl border border-red-500/30 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-        {deliveryFeeError && <p role="alert" className="mt-4 rounded-xl border border-red-500/30 bg-red-50 p-3 text-sm text-red-800">{deliveryFeeError}</p>}
-        {deliveryFees.length > 0 && deliveryFees.every((fee) => fee.feeGhs === null) && (
-          <p role="alert" className="mt-4 rounded-xl border border-amber-500/30 bg-amber-50 p-3 text-sm text-amber-900">
-            Delivery rates are not set yet. Please contact us while we prepare delivery for your region.
-          </p>
-        )}
+        <p className="mt-4 rounded-xl border border-amber-500/30 bg-amber-50 p-3 text-sm text-amber-900">
+          We&apos;ll call you to agree on the delivery charge. It is not included in your online payment, and we won&apos;t dispatch until you agree.
+        </p>
         {!allPricesConfirmed && <p role="alert" className="mt-4 rounded-xl border border-amber-500/30 bg-amber-50 p-3 text-sm text-amber-900">Payment is disabled until the owner confirms the prices of every product in your cart.</p>}
 
-        <button type="submit" disabled={submitting || !allPricesConfirmed || !deliveryFeeConfigured} className="btn-primary mt-5 w-full disabled:cursor-not-allowed disabled:opacity-50">
+        <button type="submit" disabled={submitting || !allPricesConfirmed} className="btn-primary mt-5 w-full disabled:cursor-not-allowed disabled:opacity-50">
           {submitting ? <><LoaderCircle size={16} className="animate-spin" /> Connecting to secure checkout...</> : <>Continue to payment <ArrowRight size={16} /></>}
         </button>
         <p className="mt-3 flex items-center justify-center gap-2 text-xs text-brand-ink/55"><ShieldCheck size={14} /> Payment details are entered on Paystack&apos;s secure checkout page.</p>
@@ -186,17 +145,15 @@ export default function CheckoutForm() {
         </div>
         <div className="mt-3 flex justify-between gap-4 text-sm">
           <span className="text-brand-ink/65">Delivery fee</span>
-          <strong className="text-brand-deep">
-            {selectedDeliveryFee === null ? "Select a region" : formatPrice(selectedDeliveryFee)}
-          </strong>
+          <strong className="text-right text-brand-deep">To Be Agreed By Phone</strong>
         </div>
         <div className="mt-4 flex justify-between border-t border-brand/10 pt-4 text-sm">
-          <span className="text-brand-ink/65">Total</span>
+          <span className="text-brand-ink/65">Paying Now</span>
           <strong className="font-display text-lg text-brand-deep">
-            {selectedDeliveryFee === null ? "—" : formatPrice(subtotal + selectedDeliveryFee)}
+            {formatPrice(subtotal)}
           </strong>
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-brand-ink/55">The regional delivery fee and final total are shown here and included in the amount sent to Paystack.</p>
+        <p className="mt-3 text-xs leading-relaxed text-brand-ink/55">This online payment covers the products only. We&apos;ll confirm the delivery charge with you by phone before dispatch.</p>
       </aside>
     </div>
   );

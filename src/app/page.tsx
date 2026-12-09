@@ -142,7 +142,7 @@ export default function Home() {
           <div data-scroll-reveal className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
               <h2 className="font-display text-3xl font-semibold tracking-tight text-brand-deep sm:text-4xl">Shop technology</h2>
-              <p className="mt-3 text-base text-brand-ink/70">Explore computers, networking equipment, office peripherals and security products.</p>
+              <p className="mt-3 text-base text-brand-ink/70">Explore networking, telephone, CCTV and access control products.</p>
             </div>
             <Link href="/shop" className="btn-primary self-start md:self-auto">Browse the shop <ArrowRight size={16} /></Link>
           </div>
@@ -161,8 +161,7 @@ export default function Home() {
           </div>
           <div data-scroll-stagger className="mt-10 grid gap-5 lg:grid-cols-3">
             {projects.map((p, i) => (
-              <GlassCard key={p.client} href="/projects" reveal className={`flex flex-col p-8 ${i === 0 ? "lg:row-span-1" : ""}`}>
-                <p className="text-sm font-medium text-brand-signal">{p.client}</p>
+              <GlassCard key={p.title} href="/projects" reveal className={`flex flex-col p-8 ${i === 0 ? "lg:row-span-1" : ""}`}>
                 <h3 className="mt-3 font-display text-2xl font-semibold text-brand-deep">{p.title}</h3>
                 <p className="mt-4 flex-1 leading-relaxed text-brand-ink/70">{p.scope}</p>
                 <span className="mt-8 inline-flex items-center gap-2 font-semibold text-brand">

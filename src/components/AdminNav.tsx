@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Boxes, ClipboardList, LayoutDashboard, LoaderCircle, LogOut, MapPin } from "lucide-react";
+import { Boxes, ClipboardList, LayoutDashboard, LoaderCircle, LogOut } from "lucide-react";
 import styles from "./AdminNav.module.css";
 
 export default function AdminNav({ email, preview = false }: { email: string; preview?: boolean }) {
@@ -16,7 +16,6 @@ export default function AdminNav({ email, preview = false }: { email: string; pr
     { href: "/admin", label: "Overview", icon: LayoutDashboard },
     { href: "/admin/products", label: "Products", icon: Boxes },
     { href: "/admin/orders", label: "Orders", icon: ClipboardList },
-    { href: "/admin/delivery-fees", label: "Delivery fees", icon: MapPin },
   ];
   const activeLabel = links.find(({ href }) => pathname === href)?.label ?? "Overview";
   const accountInitial = preview ? "P" : email.trim().charAt(0).toUpperCase() || "A";
