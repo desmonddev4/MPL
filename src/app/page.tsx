@@ -23,31 +23,31 @@ export default function Home() {
 
         <div className="container-x grid w-full items-center gap-4 lg:grid-cols-[1fr_1.05fr] lg:gap-8">
           <div>
-            <div className="hero-in glass inline-flex items-center gap-2 rounded-full py-1 pl-1.5 pr-3.5 text-xs text-brand sm:text-sm">
-              <span className="grid h-5 w-5 place-items-center rounded-full bg-brand text-white"><ShieldCheck size={12} /></span>
+            <div className="hero-in glass inline-flex items-center gap-2 rounded-full py-1 pl-1.5 pr-3.5 text-base text-brand sm:text-lg">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-brand text-white"><ShieldCheck size={16} /></span>
               Serving Ghanaian businesses since {site.founded}
             </div>
-            <h1 className="hero-in mt-3 font-display text-[1.875rem] font-medium leading-[1.12] tracking-[-0.04em] text-brand-deep sm:text-4xl xl:text-[2.75rem]" style={{ animationDelay: ".12s" }}>
-              Dependable ICT, Telecommunications and Security Infrastructure.
+            <h1 className="hero-in mt-3 font-display text-[2.25rem] font-medium leading-[1.08] tracking-[-0.04em] text-brand-deep sm:text-[2.75rem] xl:text-[3.25rem]" style={{ animationDelay: ".12s" }}>
+              Dependable ICT and Security Services
             </h1>
-            <p className="hero-in mt-3 max-w-lg text-sm leading-relaxed text-brand-ink/70 sm:text-base" style={{ animationDelay: ".24s" }}>
+            <p className="hero-in mt-3 max-w-lg text-lg leading-relaxed text-brand-ink/70 sm:text-xl" style={{ animationDelay: ".24s" }}>
               Since 1996, we have designed, supplied, installed and supported networks, PABX systems, CCTV and access control for businesses and institutions.
             </p>
             <div className="hero-in mt-5 flex flex-wrap gap-3" style={{ animationDelay: ".36s" }}>
-              <Link href="/quote" className="btn-primary">Request a Quote <ArrowRight size={16} /></Link>
-              <Link href="/shop" className="btn-glass">Shop products</Link>
+              <Link href="/quote" className="btn-primary px-8 py-4 text-lg">Request a Quote <ArrowRight size={20} /></Link>
+              <Link href="/shop" className="btn-glass px-8 py-4 text-lg">Shop products</Link>
             </div>
             <dl className="hero-in mt-6 hidden max-w-md grid-cols-3 gap-3 sm:grid" style={{ animationDelay: ".48s" }}>
               {[["30 yrs", "in Business"], ["4", "Engineers"], ["12", "Technicians"]].map(([n, l]) => (
-                <div key={l} className="glass rounded-2xl px-3.5 py-2.5">
-                  <dt className="font-display text-xl font-semibold text-brand">{n}</dt>
-                  <dd className="text-xs text-brand-ink/60">{l}</dd>
+                <div key={l} className="glass rounded-2xl px-5 py-4">
+                  <dt className="font-display text-3xl font-semibold text-brand">{n}</dt>
+                  <dd className="text-base text-brand-ink/60">{l}</dd>
                 </div>
               ))}
             </dl>
           </div>
 
-          <div className="relative h-[34svh] min-h-[250px] lg:h-[min(68svh,600px)]">
+          <div className="relative h-auto min-h-[250px] lg:h-[min(68svh,600px)]">
             <GlobeHero />
           </div>
         </div>

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowRight, Server } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 const N = 64;
 type V = { x: number; y: number; z: number };
@@ -97,7 +97,7 @@ export default function GlobeHero() {
       s.pitch += (s.tp - s.pitch) * 0.06;
 
       const R = Math.min(w * 0.46, h * 0.44);
-      const cx = w * 0.56, cy = h * 0.46;
+      const cx = w * 0.58, cy = h * 0.46;
       const cyw = Math.cos(s.yaw), syw = Math.sin(s.yaw), cp = Math.cos(s.pitch), sp = Math.sin(s.pitch);
 
       // Sphere body
@@ -194,34 +194,31 @@ export default function GlobeHero() {
   }, []);
 
   return (
-    <div className="relative h-full w-full">
-      <div ref={wrap} className="absolute inset-0">
+    <div className="relative w-full lg:h-full">
+      <div ref={wrap} className="relative h-[34svh] min-h-[250px] w-full lg:absolute lg:inset-y-0 lg:left-0 lg:right-auto lg:h-auto lg:w-[calc(100%+2rem)]">
         <canvas ref={cv} role="img" aria-label="Interactive network globe" className="h-full w-full touch-pan-y" />
       </div>
 
       {/* Glass card in front of the globe */}
-      <div className="hero-in absolute bottom-1 left-0 w-[min(17rem,72%)] sm:bottom-4" style={{ animationDelay: ".5s" }}>
-        <div className="glass-tint float rounded-3xl p-5 text-white">
-          <span className="glass-dark inline-block rounded-full px-3 py-1 text-xs font-medium text-white/90">Security engineering</span>
-          <h3 className="mt-3 font-display text-2xl font-semibold leading-tight">Network security</h3>
-          <div className="my-3 h-px bg-gradient-to-r from-white/50 to-transparent" />
-          <p className="text-sm leading-relaxed text-white/80">CCTV, access control and secure networks that protect your people, property and data.</p>
-          <Link href="/services" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white transition-all hover:gap-3">
+      <div className="hero-in relative z-10 mt-3 w-full lg:absolute lg:bottom-4 lg:left-0 lg:mt-0 lg:w-[min(16rem,70%)]" style={{ animationDelay: ".5s" }}>
+        <div className="float rounded-3xl border border-white/35 bg-gradient-to-br from-brand to-brand-deep p-4 text-white shadow-xl shadow-brand-deep/10">
+          <h3 className="font-display text-xl font-semibold leading-tight">Services</h3>
+          <div className="my-2 h-px bg-gradient-to-r from-white/50 to-transparent" />
+          <ul className="list-disc space-y-0.5 pl-4 text-xs leading-tight text-white/85">
+            <li>Networking</li>
+            <li>PABX</li>
+            <li>Access Control</li>
+            <li>DSTV</li>
+            <li>CCTV</li>
+            <li>Unified Communication</li>
+            <li>IT Support Services &amp; Accessories</li>
+          </ul>
+          <Link href="/services" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-white transition-all hover:gap-3">
             Explore services <ArrowRight size={15} />
           </Link>
         </div>
       </div>
 
-      {/* Small floating chip */}
-      <div className="hero-in absolute right-0 top-2 hidden sm:block" style={{ animationDelay: ".7s" }}>
-        <div className="glass-tint float-slow flex items-center gap-3 rounded-2xl px-4 py-3 text-white">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/20"><Server size={17} /></span>
-          <div>
-            <p className="text-sm font-semibold">Cisco LAN</p>
-            <p className="text-xs text-white/70">Supplied and installed</p>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
