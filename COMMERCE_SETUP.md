@@ -14,8 +14,8 @@ The migrations create products, orders, order items, SMS notification records, p
 ## 2. Configure Paystack payments
 
 1. In the Paystack Dashboard, open **Settings → API Keys & Webhooks** and copy the secret key for the environment you intend to use. Put it in `PAYSTACK_SECRET_KEY`; start with a test key (`sk_test_...`) and use a live key (`sk_live_...`) only after testing.
-2. Set `NEXT_PUBLIC_SITE_URL` to `https://microproductgh.com` with no trailing slash. Paystack returns customers to `/api/payments/paystack/callback`; that route verifies the transaction with Paystack before redirecting to the order result page.
-3. Add `https://microproductgh.com/api/payments/paystack/webhook` as the webhook URL in the Paystack Dashboard. For local testing, use a publicly reachable HTTPS development URL. The webhook signature is checked using `PAYSTACK_SECRET_KEY`, then the transaction is independently verified before an order is marked paid.
+2. Set `NEXT_PUBLIC_SITE_URL` to `https://www.microproductgh.com` with no trailing slash. Paystack returns customers to `/api/payments/paystack/callback`; that route verifies the transaction with Paystack before redirecting to the order result page.
+3. Add `https://www.microproductgh.com/api/payments/paystack/webhook` as the webhook URL in the Paystack Dashboard. For local testing, use a publicly reachable HTTPS development URL. The webhook signature is checked using `PAYSTACK_SECRET_KEY`, then the transaction is independently verified before an order is marked paid.
 4. The checkout uses Ghanaian cedis (`GHS`); amounts are sent to Paystack in pesewas. Customer email is required by Paystack's transaction initialization API.
 
 Official references: [Initialize a transaction](https://paystack.com/docs/api/transaction/#initialize), [Verify a transaction](https://paystack.com/docs/api/transaction/#verify), and [Webhooks](https://paystack.com/docs/payments/webhooks/).
@@ -82,7 +82,7 @@ Apply any pending Supabase migrations before deploying the matching code. The pr
 2. Set `NEXT_PUBLIC_SITE_URL` to the final HTTPS website origin, without a trailing slash. Do not copy the local `http://localhost:3001` value into production.
 3. Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `ADMIN_EMAIL` in the hosting provider. Only the URL and publishable key belong in `NEXT_PUBLIC_*`; the service role/secret key must remain server-only.
 4. Configure `PAYSTACK_SECRET_KEY` with a live secret key only when ready to accept real payments. The local example uses a test-key placeholder. Keep staging on a test key.
-5. Add the production webhook URL `https://microproductgh.com/api/payments/paystack/webhook` in the matching Paystack environment. Use the same environment's secret key for initialization, verification, and webhook signature validation.
+5. Add the production webhook URL `https://www.microproductgh.com/api/payments/paystack/webhook` in the matching Paystack environment. Use the same environment's secret key for initialization, verification, and webhook signature validation.
 6. Confirm all products are active and their prices are confirmed in **Admin → Products**, then configure the delivery rate for every region you serve in **Admin → Delivery fees**.
 7. Ensure the owner account exists in Supabase Auth and its email matches `ADMIN_EMAIL`. After deployment, sign in at `/admin/login` and confirm dashboard data loads.
 8. Run a complete test-key order on a public staging deployment and verify Paystack redirects back, the webhook is accepted, the order becomes paid only after server-side verification, and order tracking shows the correct result. Do not use a live charge as a health check.
