@@ -28,7 +28,7 @@ export default function Home() {
               Serving Ghanaian businesses since {site.founded}
             </div>
             <h1 className="hero-in mt-3 font-display text-[1.875rem] font-medium leading-[1.12] tracking-[-0.04em] text-brand-deep sm:text-4xl xl:text-[2.75rem]" style={{ animationDelay: ".12s" }}>
-              Dependable ICT, telecommunications and security infrastructure.
+              Dependable ICT, Telecommunications and Security infrastructure.
             </h1>
             <p className="hero-in mt-3 max-w-lg text-sm leading-relaxed text-brand-ink/70 sm:text-base" style={{ animationDelay: ".24s" }}>
               Since 1996, we have designed, supplied, installed and supported networks, PABX systems, CCTV and access control for businesses and institutions.
@@ -38,7 +38,7 @@ export default function Home() {
               <Link href="/shop" className="btn-glass">Shop products</Link>
             </div>
             <dl className="hero-in mt-6 hidden max-w-md grid-cols-3 gap-3 sm:grid" style={{ animationDelay: ".48s" }}>
-              {[["30 yrs", "in business"], ["4", "engineers"], ["12", "technicians"]].map(([n, l]) => (
+              {[["30 yrs", "in Business"], ["4", "Engineers"], ["12", "Technicians"]].map(([n, l]) => (
                 <div key={l} className="glass rounded-2xl px-3.5 py-2.5">
                   <dt className="font-display text-xl font-semibold text-brand">{n}</dt>
                   <dd className="text-xs text-brand-ink/60">{l}</dd>

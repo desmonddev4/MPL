@@ -48,17 +48,14 @@ export default function AboutPage() {
             <p className="text-xs font-semibold uppercase tracking-[.16em] text-brand-signal">Who we are</p>
             <h2 className="mt-3 font-display text-3xl font-semibold text-brand-deep sm:text-4xl">A practical partner for connected businesses.</h2>
             <p className="mt-5 leading-relaxed text-brand-ink/70">
-              We design, supply, install and support the systems that help organisations communicate, protect their sites and keep their teams connected. Our work spans networking, telecoms, security and IT infrastructure.
-            </p>
-            <p className="mt-4 leading-relaxed text-brand-ink/70">
-              From an early site discussion to the finishing details of an installation, we focus on clear communication and solutions that fit the way your organisation works.
+              We are pleased to introduce our company Micro Product Ghana, a Limited Liability Company registered on 28th March 1996 to carry out business in all branches of the Computer Industry, Telecommunications, Securities Engineering and Protection Service.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
             {[
-              ["30 years", "Serving businesses since 1996"],
-              ["4 engineers", "Design and technical expertise"],
-              ["12 technicians", "Installation and field support"],
+              ["30 Years", "Serving Businesses Since 1996"],
+              ["4 Engineers", "Design And Technical Expertise"],
+              ["12 Technicians", "Installation And Field Support"],
             ].map(([value, label]) => (
               <div key={value} data-scroll-reveal className="glass rounded-2xl p-5 sm:p-6">
                 <p className="font-display text-2xl font-semibold text-brand">{value}</p>

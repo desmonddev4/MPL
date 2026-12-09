@@ -7,6 +7,7 @@ import { useCart } from "@/components/CartProvider";
 import { formatPrice } from "@/lib/content";
 import { GHANA_REGIONS, type DeliveryFeeRecord } from "@/lib/delivery-regions";
 import { useStoreProducts } from "@/lib/useStoreProducts";
+import CustomSelect from "@/components/CustomSelect";
 
 export default function CheckoutForm() {
   const { items, hydrated } = useCart();
@@ -126,26 +127,25 @@ export default function CheckoutForm() {
           <label className="text-sm font-semibold text-brand-deep">City or town
             <input name="city" autoComplete="address-level2" maxLength={100} required className="mt-1.5 w-full rounded-xl border border-brand/15 bg-white px-3 py-2.5 font-normal outline-none focus:border-brand/50" />
           </label>
-          <label className="text-sm font-semibold text-brand-deep">Region
-            <select
+          <div className="text-sm font-semibold text-brand-deep">Region
+            <CustomSelect
               name="region"
-              autoComplete="address-level1"
-              required
               value={selectedRegion}
-              onChange={(event) => setSelectedRegion(event.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-brand/15 bg-white px-3 py-2.5 font-normal outline-none focus:border-brand/50"
-            >
-              <option value="" disabled>Select region</option>
-              {GHANA_REGIONS.map((region) => {
+              required
+              placeholder="Select region"
+              ariaLabel="Region"
+              className="mt-1.5"
+              onChange={setSelectedRegion}
+              options={GHANA_REGIONS.map((region) => {
                 const fee = deliveryFees.find((item) => item.region === region)?.feeGhs ?? null;
-                return (
-                  <option key={region} value={region} disabled={fee === null}>
-                    {fee === null ? `${region} — delivery unavailable` : `${region} — ${formatPrice(fee)}`}
-                  </option>
-                );
+                return {
+                  value: region,
+                  label: fee === null ? `${region} — Delivery Unavailable` : `${region} — ${formatPrice(fee)}`,
+                  disabled: fee === null,
+                };
               })}
-            </select>
-          </label>
+            />
+          </div>
           <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Delivery instructions <span className="font-normal text-brand-ink/50">(optional)</span>
             <textarea name="deliveryNotes" rows={3} maxLength={500} placeholder="Landmark, preferred time, or other helpful details" className="mt-1.5 w-full resize-y rounded-xl border border-brand/15 bg-white px-3 py-2.5 font-normal outline-none focus:border-brand/50" />
           </label>

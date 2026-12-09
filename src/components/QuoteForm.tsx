@@ -1,10 +1,12 @@
 "use client";
 
-import { FormEvent } from "react";
+import { FormEvent, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { site } from "@/lib/site";
+import CustomSelect from "@/components/CustomSelect";
 
 export default function QuoteForm() {
+  const [service, setService] = useState("");
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
@@ -31,19 +33,28 @@ export default function QuoteForm() {
           Phone number
           <input name="Phone" type="tel" autoComplete="tel" placeholder="+233 24 123 4567" className="mt-2 w-full rounded-xl border border-brand/10 bg-white/80 px-4 py-3 font-normal outline-none transition focus:border-brand/40 focus:ring-4 focus:ring-brand/10" />
         </label>
-        <label className="text-sm font-medium text-brand-deep">
+        <div className="text-sm font-medium text-brand-deep">
           Service
-          <select required name="Service" defaultValue="" className="mt-2 w-full rounded-xl border border-brand/10 bg-white/80 px-4 py-3 font-normal outline-none transition focus:border-brand/40 focus:ring-4 focus:ring-brand/10">
-            <option value="" disabled>Select a service</option>
-            <option>PABX Telecommunications</option>
-            <option>Networking and Cabling</option>
-            <option>Hardware and Products</option>
-            <option>CCTV and Security</option>
-            <option>Access Control</option>
-            <option>IT Support</option>
-            <option>Others</option>
-          </select>
-        </label>
+          <CustomSelect
+            name="Service"
+            value={service}
+            required
+            placeholder="Select a service"
+            ariaLabel="Service"
+            className="mt-2"
+            onChange={setService}
+            options={[
+              "PABX & Telephone Systems",
+              "Networking & Structured Cabling",
+              "Computer Hardware",
+              "CCTV & Security",
+              "Access Control",
+              "IT Support",
+              "UPS & UPS Batteries",
+              "Other Items",
+            ].map((option) => ({ value: option, label: option }))}
+          />
+        </div>
         <label className="text-sm font-medium text-brand-deep sm:col-span-2">
           Tell us about your requirements
           <textarea required name="Project details" rows={5} className="mt-2 w-full resize-y rounded-xl border border-brand/10 bg-white/80 px-4 py-3 font-normal outline-none transition focus:border-brand/40 focus:ring-4 focus:ring-brand/10" />

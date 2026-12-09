@@ -56,11 +56,11 @@ export default function Navbar() {
           className={`${styles.nav} ${scrolled ? styles.navScrolled : ""}`}
         >
           {/* Brand wordmark sits centered beneath the logo. */}
-          <Link href="/" aria-label="Micro Products Limited home" className={styles.brand}>
+          <Link href="/" aria-label="Micro Product Limited home" className={styles.brand}>
             <Image src="/logo.jpeg" alt="MPL" width={112} height={36} priority className={styles.logo} />
             <span className={styles.wordmark} aria-hidden="true">
               <span>Micro</span>
-              <span>Products</span>
+              <span>Product</span>
               <span>Limited</span>
             </span>
           </Link>

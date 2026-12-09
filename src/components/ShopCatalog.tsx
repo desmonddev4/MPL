@@ -7,6 +7,7 @@ import { ArrowRight, Search, ShoppingCart, SlidersHorizontal, X } from "lucide-r
 import { useCart } from "@/components/CartProvider";
 import { useToast } from "@/components/ToastProvider";
 import { formatPrice, type Product } from "@/lib/content";
+import CustomSelect from "@/components/CustomSelect";
 
 type SortOrder = "featured" | "price-low" | "price-high" | "name";
 
@@ -63,23 +64,24 @@ export default function ShopCatalog({ products }: { products: Product[] }) {
               </button>
             )}
           </label>
-          <label className="relative flex h-10 items-center gap-2 rounded-xl border border-brand/10 bg-white/80 px-3 text-xs text-brand-ink/70 sm:text-sm">
+          <div className="relative flex h-10 items-center gap-2 text-xs text-brand-ink/70 sm:text-sm">
             <SlidersHorizontal size={15} aria-hidden className="shrink-0 text-brand" />
             <span className="sr-only">Sort products</span>
-            <select
+            <CustomSelect
               value={sortOrder}
-              onChange={(event) => {
-                const value = event.target.value;
+              ariaLabel="Sort products"
+              className="min-w-44"
+              onChange={(value) => {
                 if (value === "featured" || value === "price-low" || value === "price-high" || value === "name") setSortOrder(value);
               }}
-              className="h-full min-w-36 flex-1 bg-transparent pr-2 text-brand-deep outline-none"
-            >
-              <option value="featured">Featured</option>
-              <option value="price-low">Price: low to high</option>
-              <option value="price-high">Price: high to low</option>
-              <option value="name">Name: A to Z</option>
-            </select>
-          </label>
+              options={[
+                { value: "featured", label: "Featured" },
+                { value: "price-low", label: "Price: Low To High" },
+                { value: "price-high", label: "Price: High To Low" },
+                { value: "name", label: "Name: A To Z" },
+              ]}
+            />
+          </div>
         </div>
 
         <div className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Filter products by category">

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowRight, LoaderCircle, Pencil, Plus, Save, Trash2, Upload, X } from "lucide-react";
 import { formatPrice } from "@/lib/content";
+import { PRODUCT_CATEGORIES } from "@/lib/product-categories";
+import CustomSelect from "@/components/CustomSelect";
 import styles from "./AdminProductsManager.module.css";
 
 type AdminProduct = {
@@ -265,17 +267,32 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
                 <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Product name
                   <input autoFocus value={form.title} onChange={(event) => setField("title", event.target.value)} maxLength={120} required className="admin-input" />
                 </label>
-                <label className="text-sm font-semibold text-brand-deep">Category
-                  <input value={form.category} onChange={(event) => setField("category", event.target.value)} maxLength={80} required className="admin-input" />
-                </label>
+                <div className="text-sm font-semibold text-brand-deep">Category
+                  <CustomSelect
+                    value={form.category}
+                    required
+                    placeholder="Select a category"
+                    ariaLabel="Product category"
+                    className="mt-1"
+                    onChange={(category) => setField("category", category)}
+                    options={Array.from(new Set([...PRODUCT_CATEGORIES, ...(form.category ? [form.category] : [])])).map((category) => ({
+                      value: category,
+                      label: category,
+                    }))}
+                  />
+                </div>
                 <label className="text-sm font-semibold text-brand-deep">Price (GHS)
                   <input type="number" step="0.01" min="0.01" value={form.price} onChange={(event) => {
                     const value = event.target.value;
                     setForm((current) => ({ ...current, price: value, priceConfirmed: current.price === value ? current.priceConfirmed : false }));
                   }} required className="admin-input" />
                 </label>
-                <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Product details
+                <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Short description
+                  <textarea value={form.description} onChange={(event) => setField("description", event.target.value)} maxLength={1000} rows={2} className="admin-input" />
+                </label>
+                <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Product features
                   <textarea value={form.details} onChange={(event) => setField("details", event.target.value)} maxLength={4000} rows={3} className="admin-input" />
+                  <span className="mt-1 block text-xs font-normal text-brand-ink/50">Describe the features and specifications the product has.</span>
                 </label>
                 <label className="text-sm font-semibold text-brand-deep sm:col-span-2">Product images (up to 4)
                   <span className={styles.uploadRow}>
