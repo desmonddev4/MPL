@@ -1,6 +1,7 @@
 import "server-only";
 
 import { sendOrderNotification } from "@/lib/notifications";
+import { normalizeGhanaPhone } from "@/lib/order-utils";
 import { getOrderTrackingUrl } from "@/lib/order-tracking";
 import { getPaystackPaymentStatus } from "@/lib/paystack";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
@@ -47,6 +48,26 @@ export async function reconcileOrderPayment(order: OrderPaymentRecord) {
       .eq("id", order.id)
       .neq("payment_status", "refunded");
     if (error) throw new Error(`Unable to mark the order paid: ${error.message}`);
+
+    const ownerPhoneSetting = process.env.ORDER_NOTIFICATION_PHONE;
+    const ownerPhone = ownerPhoneSetting ? normalizeGhanaPhone(ownerPhoneSetting) : null;
+    if (ownerPhone) {
+      try {
+        const notification = await sendOrderNotification({
+          orderId: order.id,
+          type: "owner_order",
+          recipient: ownerPhone,
+          content: `Paid store order ${order.reference}: ${order.customer_name}, GH₵${Number(order.total_ghs).toFixed(2)}. Payment confirmed.`,
+        });
+        if (notification.error) {
+          console.error(`Owner payment SMS was not sent for ${order.reference}.`, notification.error);
+        }
+      } catch (error) {
+        console.error(`Could not record owner payment SMS for ${order.reference}.`, error);
+      }
+    } else {
+      console.error("Owner payment SMS was not sent: ORDER_NOTIFICATION_PHONE is missing or invalid.");
+    }
 
     if (order.sms_consent) {
       try {

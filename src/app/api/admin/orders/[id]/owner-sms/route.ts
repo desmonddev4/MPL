@@ -18,7 +18,7 @@ export async function POST(_request: Request, { params }: Props) {
   if (!ownerPhone) return NextResponse.json({ error: "Owner phone is missing or invalid." }, { status: 503 });
 
   const { data: order, error } = await getSupabaseAdmin().from("orders")
-    .select("id, reference, customer_name, total_ghs")
+    .select("id, reference, customer_name, total_ghs, payment_status")
     .eq("id", id).maybeSingle();
   if (error) {
     console.error("Could not load order for owner SMS retry.", error);
@@ -26,11 +26,14 @@ export async function POST(_request: Request, { params }: Props) {
   }
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
 
+  const paymentNote = order.payment_status === "paid"
+    ? "Payment confirmed."
+    : `Payment status: ${order.payment_status}.`;
   const result = await sendOrderNotification({
     orderId: order.id,
     type: "owner_order",
     recipient: ownerPhone,
-    content: `New order ${order.reference}: ${order.customer_name}, GH₵${Number(order.total_ghs).toFixed(2)}. Payment is pending.`,
+    content: `Order ${order.reference}: ${order.customer_name}, GH₵${Number(order.total_ghs).toFixed(2)}. ${paymentNote}`,
   });
   if (!result.sent) {
     return NextResponse.json({ error: result.error || "Owner SMS could not be sent." }, { status: 502 });

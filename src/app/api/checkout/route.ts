@@ -3,7 +3,6 @@ import { NextResponse } from "next/server";
 import { initiatePaystackCheckout } from "@/lib/paystack";
 import { GHANA_REGIONS } from "@/lib/ghana-regions";
 import { normalizeGhanaPhone, isRecord } from "@/lib/order-utils";
-import { sendOrderNotification } from "@/lib/notifications";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase/admin";
 
 type CheckoutLine = { productId: string; quantity: number };
@@ -173,24 +172,6 @@ export async function POST(request: Request) {
       .eq("id", order.id);
     if (markFailedError) console.error("Could not record checkout reference failure.", markFailedError);
     return NextResponse.json({ error: "Checkout could not be prepared. Please try again.", reference }, { status: 500 });
-  }
-
-  const ownerPhoneSetting = process.env.ORDER_NOTIFICATION_PHONE;
-  const ownerPhone = ownerPhoneSetting ? normalizeGhanaPhone(ownerPhoneSetting) : null;
-  if (ownerPhone) {
-    try {
-      const { error: notificationError } = await sendOrderNotification({
-        orderId: order.id,
-        type: "owner_order",
-        recipient: ownerPhone,
-        content: `New store order ${reference}: ${payload.name.trim()}, GH₵${total.toFixed(2)}. Payment is pending.`,
-      });
-      if (notificationError) console.error("Owner order SMS was not sent.", notificationError);
-    } catch (error) {
-      console.error("Could not record owner order SMS.", error);
-    }
-  } else {
-    console.error("Owner order SMS was not sent: ORDER_NOTIFICATION_PHONE is missing or invalid.");
   }
 
   return NextResponse.json({ checkoutUrl: checkout.checkoutUrl, reference });
