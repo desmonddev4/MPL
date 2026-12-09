@@ -21,8 +21,8 @@ export default function Home() {
         <div aria-hidden className="drift absolute -right-32 top-60 -z-10 h-[30rem] w-[30rem] rounded-full bg-brand/20 blur-3xl" style={{ animationDelay: "-7s" }} />
         <div aria-hidden className="absolute inset-0 -z-10 opacity-[.35] [background-image:radial-gradient(#0A149B22_1px,transparent_1px)] [background-size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
 
-        <div className="container-x grid w-full items-center gap-4 lg:grid-cols-[1fr_1.05fr] lg:gap-8">
-          <div>
+        <div className="container-x grid w-full items-center gap-4 lg:grid-cols-[0.8fr_1.2fr] lg:items-start lg:gap-8">
+          <div className="lg:pt-16">
             <div className="hero-in glass inline-flex items-center gap-2 rounded-full py-1 pl-1.5 pr-3.5 text-base text-brand sm:text-lg">
               <span className="grid h-7 w-7 place-items-center rounded-full bg-brand text-white"><ShieldCheck size={16} /></span>
               Serving Ghanaian businesses since {site.founded}
@@ -37,7 +37,7 @@ export default function Home() {
               <Link href="/quote" className="btn-primary px-8 py-4 text-lg">Request a Quote <ArrowRight size={20} /></Link>
               <Link href="/shop" className="btn-glass px-8 py-4 text-lg">Shop products</Link>
             </div>
-            <dl className="hero-in mt-6 hidden max-w-md grid-cols-3 gap-3 sm:grid" style={{ animationDelay: ".48s" }}>
+            <dl className="hero-in mt-6 hidden max-w-md grid-cols-3 gap-3 sm:grid xl:w-[28rem] xl:shrink-0" style={{ animationDelay: ".48s" }}>
               {[["30 yrs", "in Business"], ["4", "Engineers"], ["12", "Technicians"]].map(([n, l]) => (
                 <div key={l} className="glass rounded-2xl px-5 py-4">
                   <dt className="font-display text-3xl font-semibold text-brand">{n}</dt>
@@ -47,7 +47,7 @@ export default function Home() {
             </dl>
           </div>
 
-          <div className="relative h-auto min-h-[250px] lg:h-[min(68svh,600px)]">
+          <div className="relative h-auto min-h-[250px]">
             <GlobeHero />
           </div>
         </div>

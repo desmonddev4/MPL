@@ -1,10 +1,22 @@
 "use client";
 import { useEffect, useRef } from "react";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 
 const N = 64;
 type V = { x: number; y: number; z: number };
+type ServiceSymbol = "communication" | "support" | "access" | "accessories" | "networking" | "pabx" | "dstv" | "cctv";
+
+const serviceMarkers: { name: string; symbol: ServiceSymbol }[] = [
+  { name: "Unified Communication", symbol: "communication" },
+  { name: "IT Support Services", symbol: "support" },
+  { name: "Access Control", symbol: "access" },
+  { name: "Accessories", symbol: "accessories" },
+  { name: "Networking", symbol: "networking" },
+  { name: "PABX", symbol: "pabx" },
+  { name: "DSTV", symbol: "dstv" },
+  { name: "CCTV", symbol: "cctv" },
+];
+
+const serviceNodeIds = [8, 54, 22, 50, 15, 39, 40, 25];
 
 function buildGlobe() {
   const pts: V[] = [];
@@ -37,6 +49,159 @@ function glowSprite() {
   return c;
 }
 
+function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + width, y, x + width, y + height, radius);
+  ctx.arcTo(x + width, y + height, x, y + height, radius);
+  ctx.arcTo(x, y + height, x, y, radius);
+  ctx.arcTo(x, y, x + width, y, radius);
+  ctx.closePath();
+  ctx.restore();
+}
+
+function drawServiceGlyph(ctx: CanvasRenderingContext2D, symbol: ServiceSymbol, x: number, y: number, size: number) {
+  const scale = size / 16;
+  ctx.save();
+  ctx.translate(x - size / 2, y - size / 2);
+  ctx.scale(scale, scale);
+  ctx.strokeStyle = "rgba(187,247,255,.98)";
+  ctx.fillStyle = "rgba(187,247,255,.98)";
+  ctx.lineWidth = 1.5;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  if (symbol === "communication") {
+    ctx.beginPath();
+    ctx.moveTo(3, 3);
+    ctx.arcTo(13, 3, 13, 13, 2);
+    ctx.arcTo(13, 13, 3, 13, 2);
+    ctx.lineTo(6, 13);
+    ctx.lineTo(3, 15);
+    ctx.closePath();
+    ctx.stroke();
+    for (const dot of [6, 9.5, 13]) {
+      ctx.beginPath();
+      ctx.arc(dot, 8, 0.65, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (symbol === "support") {
+    ctx.beginPath();
+    ctx.arc(8, 8, 5.5, Math.PI, 0);
+    ctx.stroke();
+    drawRoundedRect(ctx, 1.5, 7, 3, 5, 1);
+    ctx.stroke();
+    drawRoundedRect(ctx, 11.5, 7, 3, 5, 1);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(13, 11);
+    ctx.lineTo(11, 13);
+    ctx.lineTo(9, 13);
+    ctx.stroke();
+  } else if (symbol === "access") {
+    drawRoundedRect(ctx, 3, 7, 10, 7, 1.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(8, 7, 3.2, Math.PI, 0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(8, 10, 0.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(8, 10.5);
+    ctx.lineTo(8, 12);
+    ctx.stroke();
+  } else if (symbol === "accessories") {
+    ctx.beginPath();
+    ctx.moveTo(2, 5);
+    ctx.lineTo(8, 2);
+    ctx.lineTo(14, 5);
+    ctx.lineTo(8, 8);
+    ctx.closePath();
+    ctx.moveTo(2, 5);
+    ctx.lineTo(2, 12);
+    ctx.lineTo(8, 15);
+    ctx.lineTo(14, 12);
+    ctx.lineTo(14, 5);
+    ctx.moveTo(8, 8);
+    ctx.lineTo(8, 15);
+    ctx.stroke();
+  } else if (symbol === "networking") {
+    ctx.beginPath();
+    ctx.moveTo(8, 8);
+    ctx.lineTo(3, 3);
+    ctx.moveTo(8, 8);
+    ctx.lineTo(13, 3);
+    ctx.moveTo(8, 8);
+    ctx.lineTo(8, 14);
+    ctx.stroke();
+    for (const [px, py] of [[8, 8], [3, 3], [13, 3], [8, 14]]) {
+      ctx.beginPath();
+      ctx.arc(px, py, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (symbol === "pabx") {
+    ctx.beginPath();
+    ctx.moveTo(4, 3);
+    ctx.quadraticCurveTo(2, 5, 5, 9);
+    ctx.quadraticCurveTo(8, 13, 11, 11);
+    ctx.moveTo(4, 3);
+    ctx.lineTo(6, 5);
+    ctx.moveTo(11, 11);
+    ctx.lineTo(13, 13);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(4, 3, 1.7, 0, Math.PI * 2);
+    ctx.arc(13, 13, 1.7, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (symbol === "dstv") {
+    ctx.beginPath();
+    ctx.moveTo(3, 6);
+    ctx.quadraticCurveTo(8, 13, 13, 6);
+    ctx.moveTo(3, 6);
+    ctx.lineTo(13, 6);
+    ctx.moveTo(8, 10);
+    ctx.lineTo(8, 14);
+    ctx.moveTo(5, 14);
+    ctx.lineTo(11, 14);
+    ctx.arc(8, 6, 8, Math.PI * 1.25, Math.PI * 1.75);
+    ctx.stroke();
+  } else {
+    drawRoundedRect(ctx, 2, 5, 9, 7, 1);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(11, 7);
+    ctx.lineTo(15, 5);
+    ctx.lineTo(15, 12);
+    ctx.lineTo(11, 10);
+    ctx.moveTo(6, 12);
+    ctx.lineTo(5, 15);
+    ctx.lineTo(9, 15);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+function drawServiceIcon(ctx: CanvasRenderingContext2D, symbol: ServiceSymbol, x: number, y: number, size: number, alpha: number) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = "rgba(5,15,80,.98)";
+  ctx.strokeStyle = "rgba(141,236,255,.95)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(x, y, size / 2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  drawServiceGlyph(ctx, symbol, x, y, size * 0.62);
+  ctx.restore();
+}
+
+function rectanglesOverlap(a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) {
+  return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+}
+
 export default function GlobeHero() {
   const wrap = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
@@ -48,10 +213,12 @@ export default function GlobeHero() {
     const { pts, edges } = buildGlobe();
     const sprite = glowSprite();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const desktopViewport = window.matchMedia("(min-width: 1024px)");
     const base = reduce ? 0 : 0.003;
     let w = 0, h = 0, raf = 0;
     const s = { yaw: 0.5, pitch: -0.3, vy: base, tp: -0.3, drag: false, lx: 0, px: -999, py: -999 };
     const packets = Array.from({ length: 9 }, () => ({ e: Math.floor(Math.random() * edges.length), t: Math.random() }));
+    const assignedServiceNodes = serviceNodeIds.slice();
 
     const resize = () => {
       const r = box.getBoundingClientRect();
@@ -96,8 +263,9 @@ export default function GlobeHero() {
       if (!s.drag) { s.yaw += s.vy; s.vy += (base - s.vy) * 0.02; }
       s.pitch += (s.tp - s.pitch) * 0.06;
 
-      const R = Math.min(w * 0.46, h * 0.44);
-      const cx = w * 0.58, cy = h * 0.46;
+      const desktop = desktopViewport.matches;
+      const R = Math.min(w * 0.46, h * 0.46);
+      const cx = w * (desktop ? 0.52 : 0.58), cy = h * (desktop ? 0.5 : 0.5);
       const cyw = Math.cos(s.yaw), syw = Math.sin(s.yaw), cp = Math.cos(s.pitch), sp = Math.sin(s.pitch);
 
       // Sphere body
@@ -178,6 +346,139 @@ export default function GlobeHero() {
         ctx.globalAlpha = 1;
       }
 
+      const visibleDepth = 0.14;
+      const occupiedNodes = new Set<number>();
+      const servicePoints: Array<{ x: number; y: number }> = [];
+      for (let i = 0; i < assignedServiceNodes.length; i++) {
+        const node = assignedServiceNodes[i];
+        const point = P[node];
+        if (point.z > visibleDepth) {
+          occupiedNodes.add(node);
+          servicePoints.push(point);
+        }
+      }
+
+      for (let i = 0; i < assignedServiceNodes.length; i++) {
+        if (P[assignedServiceNodes[i]].z > visibleDepth) continue;
+        let bestNode = -1;
+        let bestScore = -Infinity;
+        for (let node = 0; node < P.length; node++) {
+          const point = P[node];
+          if (occupiedNodes.has(node) || point.z < 0.28) continue;
+          const nearest = servicePoints.length
+            ? Math.min(...servicePoints.map((placed) => Math.hypot(point.x - placed.x, point.y - placed.y)))
+            : R;
+          const score = nearest + point.z * 24;
+          if (score > bestScore) {
+            bestScore = score;
+            bestNode = node;
+          }
+        }
+        if (bestNode >= 0) {
+          assignedServiceNodes[i] = bestNode;
+          occupiedNodes.add(bestNode);
+          servicePoints.push(P[bestNode]);
+        }
+      }
+
+      const labelScale = Math.max(0.78, Math.min(1, R / 300));
+      const fontSize = 22 * labelScale;
+      const labelHeight = 40 * labelScale;
+      const iconSize = 32 * labelScale;
+      const labelPadding = 10 * labelScale;
+      const labelGap = 9 * labelScale;
+      const visibleServices = serviceMarkers
+        .map((service, index) => ({ service, point: P[assignedServiceNodes[index]] }))
+        .filter(({ point }) => point.z > visibleDepth)
+        .sort((a, b) => a.point.y - b.point.y);
+      const placedLabels: Array<{
+        service: (typeof serviceMarkers)[number];
+        point: (typeof P)[number];
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+        alpha: number;
+      }> = [];
+      const occupied: Array<{ x: number; y: number; width: number; height: number }> = [];
+      const serviceIconBounds = visibleServices.map(({ point }) => ({
+        x: point.x - iconSize / 2 - 3,
+        y: point.y - iconSize / 2 - 3,
+        width: iconSize + 6,
+        height: iconSize + 6,
+      }));
+
+      ctx.font = `600 ${fontSize}px ui-sans-serif, system-ui, sans-serif`;
+      for (const { service, point } of visibleServices) {
+        const width = ctx.measureText(service.name).width + labelPadding * 2;
+        const height = labelHeight;
+        const radius = iconSize / 2;
+        const preferredDirection = point.x < cx ? 1 : -1;
+        const currentIconBounds = { x: point.x - radius - 3, y: point.y - radius - 3, width: iconSize + 6, height: iconSize + 6 };
+        const step = height + 5;
+        const yOffsets = [0, -step, step, -step * 2, step * 2, -step * 3, step * 3, -step * 4, step * 4];
+        let label: { x: number; y: number; width: number; height: number } | undefined;
+
+        for (const direction of [preferredDirection, -preferredDirection]) {
+          const rawX = direction > 0
+            ? point.x + radius + labelGap
+            : point.x - radius - labelGap - width;
+          const x = Math.max(4, Math.min(w - width - 4, rawX));
+          for (const offset of yOffsets) {
+            const y = Math.max(4, Math.min(h - height - 4, point.y - height / 2 + offset));
+            const candidate = { x, y, width, height };
+            if (
+              !rectanglesOverlap(candidate, currentIconBounds) &&
+              !serviceIconBounds.some((bounds) => rectanglesOverlap(candidate, bounds)) &&
+              !occupied.some((box) => rectanglesOverlap(candidate, box))
+            ) {
+              label = candidate;
+              break;
+            }
+          }
+          if (label) break;
+        }
+
+        label ??= {
+          x: Math.max(4, Math.min(w - width - 4, point.x + radius + labelGap)),
+          y: Math.max(4, Math.min(h - height - 4, point.y - height / 2)),
+          width,
+          height,
+        };
+        occupied.push(label);
+        placedLabels.push({ service, point, ...label, alpha: Math.min(1, 0.58 + point.z * 0.42) });
+      }
+
+      for (const { service, point, x, y, width, height, alpha } of placedLabels) {
+        const radius = iconSize / 2;
+        const labelOnRight = x >= point.x;
+        const labelEdgeX = labelOnRight ? x : x + width;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = "rgba(116,224,255,.72)";
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(point.x + (labelOnRight ? radius : -radius), point.y);
+        ctx.lineTo(labelEdgeX, y + height / 2);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(5,15,80,.94)";
+        ctx.strokeStyle = "rgba(160,239,255,.58)";
+        ctx.lineWidth = 1;
+        drawRoundedRect(ctx, x, y, width, height, height / 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#fff";
+        ctx.font = `600 ${fontSize}px ui-sans-serif, system-ui, sans-serif`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(service.name, x + labelPadding, y + height / 2);
+        ctx.restore();
+      }
+
+      for (const { service, point, alpha } of placedLabels) {
+        drawServiceIcon(ctx, service.symbol, point.x, point.y, iconSize, alpha);
+      }
+
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
@@ -194,31 +495,18 @@ export default function GlobeHero() {
   }, []);
 
   return (
-    <div className="relative w-full lg:h-full">
-      <div ref={wrap} className="relative h-[34svh] min-h-[250px] w-full lg:absolute lg:inset-y-0 lg:left-0 lg:right-auto lg:h-auto lg:w-[calc(100%+2rem)]">
-        <canvas ref={cv} role="img" aria-label="Interactive network globe" className="h-full w-full touch-pan-y" />
+    <div className="relative w-full">
+      <div ref={wrap} className="relative h-[min(56svh,480px)] min-h-[320px] w-full lg:h-[min(82svh,740px)] lg:w-[calc(100%+2rem)]">
+        <canvas
+          ref={cv}
+          role="img"
+          aria-label="Interactive globe showing the company's services"
+          className="h-full w-full touch-pan-y"
+        />
+        <ul className="sr-only" aria-label="Services shown on the globe">
+          {serviceMarkers.map(({ name }) => <li key={name}>{name}</li>)}
+        </ul>
       </div>
-
-      {/* Glass card in front of the globe */}
-      <div className="hero-in relative z-10 mt-3 w-full lg:absolute lg:bottom-4 lg:left-0 lg:mt-0 lg:w-[min(16rem,70%)]" style={{ animationDelay: ".5s" }}>
-        <div className="float rounded-3xl border border-white/35 bg-gradient-to-br from-brand to-brand-deep p-4 text-white shadow-xl shadow-brand-deep/10">
-          <h3 className="font-display text-xl font-semibold leading-tight">Services</h3>
-          <div className="my-2 h-px bg-gradient-to-r from-white/50 to-transparent" />
-          <ul className="list-disc space-y-0.5 pl-4 text-xs leading-tight text-white/85">
-            <li>Networking</li>
-            <li>PABX</li>
-            <li>Access Control</li>
-            <li>DSTV</li>
-            <li>CCTV</li>
-            <li>Unified Communication</li>
-            <li>IT Support Services &amp; Accessories</li>
-          </ul>
-          <Link href="/services" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-white transition-all hover:gap-3">
-            Explore services <ArrowRight size={15} />
-          </Link>
-        </div>
-      </div>
-
     </div>
   );
 }
