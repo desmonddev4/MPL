@@ -46,6 +46,9 @@ export default function Navbar() {
               <a key={phone.href} href={phone.href} className={styles.contactLink}><Phone size={13} />{phone.label}</a>
             ))}
             <a href={`mailto:${site.email}`} className={styles.contactLink}><Mail size={13} />{site.email}</a>
+            <a href={site.whatsapp} target="_blank" rel="noreferrer" aria-label="Chat with us on WhatsApp" title="Chat with us on WhatsApp" className={styles.contactLink}>
+              <MessageCircle size={16} />
+            </a>
           </div>
         </div>
       </div>

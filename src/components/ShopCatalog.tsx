@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { ArrowRight, Search, ShoppingCart, SlidersHorizontal, X } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
 import { useToast } from "@/components/ToastProvider";
+import WhatsAppProductLink from "@/components/WhatsAppProductLink";
 import { formatPrice, type Product } from "@/lib/content";
 import CustomSelect from "@/components/CustomSelect";
 import { PRODUCT_CATEGORIES } from "@/lib/product-categories";
@@ -134,6 +135,7 @@ export default function ShopCatalog({ products }: { products: Product[] }) {
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="z-10 object-cover transition-transform duration-500 group-hover:scale-105"
                 />
+                <WhatsAppProductLink product={product} className="absolute right-3 top-3 z-30" />
               </div>
               <div className="flex flex-1 flex-col px-1 pb-1 pt-4">
                 <h2 className="font-display text-[17px] font-semibold text-brand-deep">{product.title}</h2>

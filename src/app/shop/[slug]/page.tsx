@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import ProductImageGallery from "@/components/ProductImageGallery";
 import ProductDetailActions from "@/components/ProductDetailActions";
@@ -50,20 +50,6 @@ export default async function ProductDetailPage({ params }: Props) {
                 {product.priceConfirmed ? "Current price is available for online payment." : "This is a sample price. Payment is unavailable until our team confirms current pricing."}
               </p>
             </div>
-
-            <h2 className="mt-5 font-display text-base font-semibold text-brand-deep">Before you order</h2>
-            <ul className="mt-2 space-y-2 text-xs text-brand-ink/70 sm:text-sm">
-              {[
-                "Confirm the exact make, model and technical specifications.",
-                "Check current stock and final pricing.",
-                "Discuss delivery, setup or installation requirements.",
-              ].map((item) => (
-                <li key={item} className="flex items-start gap-2.5">
-                  <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-brand" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
 
             <ProductDetailActions product={product} />
           </div>
