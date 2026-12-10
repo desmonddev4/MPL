@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, Mail, Menu, MessageCircle, Phone, ShoppingCart, X } from "lucide-react";
+import { ArrowRight, Mail, Menu, Phone, ShoppingCart, X } from "lucide-react";
 import { nav, site } from "@/lib/site";
 import { useCart } from "@/components/CartProvider";
 import styles from "./Navbar.module.css";
@@ -47,7 +47,7 @@ export default function Navbar() {
             ))}
             <a href={`mailto:${site.email}`} className={styles.contactLink}><Mail size={13} />{site.email}</a>
             <a href={site.whatsapp} target="_blank" rel="noreferrer" aria-label="Chat with us on WhatsApp" title="Chat with us on WhatsApp" className={styles.contactLink}>
-              <MessageCircle size={16} />
+              <Image src="/media/whatsapp%20icon.jpg" alt="" width={18} height={18} className="rounded-full" />
             </a>
           </div>
         </div>
@@ -114,7 +114,7 @@ export default function Navbar() {
             </Link>
           ))}
           <a href={site.whatsapp} className={styles.mobileLink}>
-            WhatsApp {site.whatsappNumber}<MessageCircle size={16} />
+            WhatsApp {site.whatsappNumber}<Image src="/media/whatsapp%20icon.jpg" alt="" width={18} height={18} className="rounded-full" />
           </a>
           <Link href="/quote" className={`${styles.quoteButton} ${styles.quoteButtonMobile}`}>Request a Quote</Link>
         </div>
