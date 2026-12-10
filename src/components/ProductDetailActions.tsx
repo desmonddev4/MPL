@@ -25,8 +25,8 @@ export default function ProductDetailActions({ product }: { product: Product }) 
 
   return (
     <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-      <button type="button" onClick={addToCart} className="btn-primary">
-        <ShoppingCart size={17} /> {added ? "Added to cart" : "Add to cart"}
+      <button type="button" onClick={addToCart} className="btn-primary whitespace-nowrap">
+        <ShoppingCart size={17} className="shrink-0" /> {added ? "Added to cart" : "Add to cart"}
       </button>
       <button type="button" onClick={() => router.push(`/checkout?buyNow=${encodeURIComponent(product.id)}`)} className="btn-glass">
         Buy now <ArrowRight size={17} />

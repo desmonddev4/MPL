@@ -145,11 +145,11 @@ export default function ShopCatalog({ products }: { products: Product[] }) {
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-brand-ink/45">{product.priceConfirmed ? "Current price" : "Indicative price"}</p>
                   <p className="mt-0.5 font-display text-lg font-semibold text-brand-deep">{formatPrice(product.priceGhs)}</p>
                 </div>
-                <div className="mt-2.5 grid grid-cols-2 gap-2">
-                  <button type="button" onClick={() => addProduct(product)} className="btn-primary w-full !px-2 !py-1.5 text-xs sm:text-sm">
-                    <ShoppingCart size={16} /> Add to cart
+                <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <button type="button" onClick={() => addProduct(product)} className="btn-primary w-full !gap-1 !px-2 !py-1.5 text-xs whitespace-nowrap sm:text-sm">
+                    <ShoppingCart size={16} className="shrink-0" /> Add to cart
                   </button>
-                  <button type="button" onClick={() => buyProduct(product)} className="btn-glass w-full !px-2 !py-1.5 text-xs sm:text-sm">
+                  <button type="button" onClick={() => buyProduct(product)} className="btn-glass w-full !gap-1 !px-2 !py-1.5 text-xs whitespace-nowrap sm:text-sm">
                     Buy now <ArrowRight size={15} />
                   </button>
                 </div>
