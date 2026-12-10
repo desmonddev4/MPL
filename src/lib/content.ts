@@ -6,7 +6,6 @@ export const services = [
   { image: "/media/Improve Office Security with Professional Camera Installation.jpg", imageAlt: "Technician installing a CCTV camera", title: "CCTV Security Engineering", text: "The concept of CCTV is to provide a security plus situation where the service has been provided. It makes potential offenders aware that there is a possibility of a camera capturing their actions in places where surveillance cameras are installed is quite high" },
   { image: "/media/Why Every Modern Office Needs an Access Control System.jpg", imageAlt: "Employee using an office access control reader", title: "Access Control", text: "Access control is the mechanism limiting access to resources based on user’s identification and their membership in various predefined groups; in effect access control ensures that resources are only granted to users who are entitled to them." },
   { image: "/media/What are IT-managed services_ A Complete Guide for Dubai Businesses.jpg", imageAlt: "Visual representation of managed IT support", title: "IT Support Services", text: "Our dedicated team supports organisations with IT and telecommunications challenges." },
-  { image: "/media/others.jpg", imageAlt: "Technician repairing an electronic circuit board", title: "Other Items", text: "We supply computer hardware, peripherals and accessories, and provide Unifi communication and DSTV installation." },
 ];
 
 export type Product = {

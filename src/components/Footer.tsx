@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { nav, site } from "@/lib/site";
 
-const services = ["System Consultancy", "Networking & Cabling", "PABX & Telephone Systems", "UPS & UPS Batteries", "CCTV Security", "Access Control", "IT Support", "Other Items"];
+const services = ["System Consultancy", "Networking & Cabling", "PABX & Telephone Systems", "UPS & UPS Batteries", "CCTV Security", "Access Control", "IT Support"];
 const shop = ["Computer Hardware", "Peripherals & Accessories", "Networking Equipment", "CCTV & Security Products"];
 
 export default function Footer() {
