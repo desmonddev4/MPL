@@ -28,8 +28,17 @@ export default function ScrollReveal() {
       { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
     );
 
+    const viewportHeight = window.innerHeight;
+    elements.forEach((element) => {
+      const bounds = element.getBoundingClientRect();
+      if (bounds.top < viewportHeight && bounds.bottom > 0) {
+        element.classList.add("scroll-revealed", "scroll-reveal-instant");
+      } else {
+        observer.observe(element);
+      }
+    });
+
     document.documentElement.classList.add("scroll-reveals-ready");
-    elements.forEach((element) => observer.observe(element));
 
     return () => {
       observer.disconnect();

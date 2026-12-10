@@ -5,16 +5,15 @@ import { notFound } from "next/navigation";
 import ProductImageGallery from "@/components/ProductImageGallery";
 import ProductDetailActions from "@/components/ProductDetailActions";
 import { formatPrice } from "@/lib/content";
-import { getStoreProducts } from "@/lib/store";
+import { getStoreProduct } from "@/lib/store";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 5;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const products = await getStoreProducts();
-  const product = products.find((entry) => entry.id === slug);
+  const product = await getStoreProduct(slug);
   if (!product) return { title: "Product not found" };
 
   return {
@@ -25,8 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductDetailPage({ params }: Props) {
   const { slug } = await params;
-  const products = await getStoreProducts();
-  const product = products.find((entry) => entry.id === slug);
+  const product = await getStoreProduct(slug);
   if (!product) notFound();
 
   return (

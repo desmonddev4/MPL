@@ -11,7 +11,7 @@ import { site } from "@/lib/site";
 import { projects } from "@/lib/content";
 import { getLatestStoreProducts } from "@/lib/store";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 5;
 
 export default function Home() {
   return (
@@ -187,7 +187,7 @@ async function HomepageProductGrid() {
           <div className="mt-5 flex flex-1 items-start justify-between gap-4">
             <div>
               <h3 className="font-display text-lg font-semibold text-brand-deep">{product.title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-brand-ink/65">{product.text}</p>
+              {product.text && <p className="mt-1 text-sm leading-relaxed text-brand-ink/65">{product.text}</p>}
             </div>
             <span className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand/5 text-brand transition-all duration-300 group-hover:bg-brand group-hover:text-white">
               <ArrowUpRight size={16} />

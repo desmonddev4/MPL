@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { isProductImageGallerySchemaError, parseAdminProductInput } from "@/lib/admin-products";
@@ -30,6 +31,9 @@ export async function PATCH(request: Request, { params }: Props) {
     return NextResponse.json({ error: message }, { status: gallerySchemaMissing ? 503 : 500 });
   }
   if (!data) return NextResponse.json({ error: "Product not found." }, { status: 404 });
+  revalidatePath("/");
+  revalidatePath("/shop");
+  revalidatePath(`/shop/${id}`);
   return NextResponse.json({ product: data });
 }
 
@@ -53,5 +57,8 @@ export async function DELETE(_request: Request, { params }: Props) {
     return NextResponse.json({ error: message }, { status: error.code === "23503" ? 409 : 500 });
   }
   if (!data) return NextResponse.json({ error: "Product not found." }, { status: 404 });
+  revalidatePath("/");
+  revalidatePath("/shop");
+  revalidatePath(`/shop/${id}`);
   return NextResponse.json({ deleted: true });
 }

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import type { Product } from "@/lib/content";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase/admin";
 
@@ -67,3 +68,8 @@ export async function getProductRecord(id: string) {
   if (error) throw new Error(`Unable to load product: ${error.message}`);
   return data as ProductRecord | null;
 }
+
+export const getStoreProduct = cache(async (id: string): Promise<Product | null> => {
+  const record = await getProductRecord(id);
+  return record ? mapProduct(record) : null;
+});

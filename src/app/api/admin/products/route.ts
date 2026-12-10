@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { isProductImageGallerySchemaError, parseAdminProductInput } from "@/lib/admin-products";
@@ -44,5 +45,8 @@ export async function POST(request: Request) {
     const status = error.code === "23505" ? 409 : gallerySchemaMissing ? 503 : 500;
     return NextResponse.json({ error: message }, { status });
   }
+  revalidatePath("/");
+  revalidatePath("/shop");
+  revalidatePath(`/shop/${id}`);
   return NextResponse.json({ product: data }, { status: 201 });
 }

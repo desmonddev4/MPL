@@ -33,8 +33,8 @@ export default function ProjectsPage() {
           </div>
           <figure data-scroll-reveal className="group relative min-h-64 overflow-hidden rounded-[2rem] border border-white/75 bg-brand-deep shadow-xl shadow-brand-deep/10 sm:min-h-[350px]">
             <Image
-              src="/media/Infrastructure.jpg"
-              alt="Connected digital infrastructure linking buildings, networks and systems"
+              src="/media/Modern Office Network Topology Diagram.png"
+              alt="Diagram showing an office network with an internet connection, router, switches, computers, servers, phones, scanner and printer"
               fill
               sizes="(max-width: 1024px) 100vw, 40vw"
               className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"

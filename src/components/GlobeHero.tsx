@@ -3,20 +3,16 @@ import { useEffect, useRef } from "react";
 
 const N = 64;
 type V = { x: number; y: number; z: number };
-type ServiceSymbol = "communication" | "support" | "access" | "accessories" | "networking" | "pabx" | "dstv" | "cctv";
+type ServiceSymbol = "support" | "access" | "networking" | "cctv";
 
 const serviceMarkers: { name: string; symbol: ServiceSymbol }[] = [
-  { name: "Unified Communication", symbol: "communication" },
-  { name: "IT Support Services", symbol: "support" },
+  { name: "IT Support", symbol: "support" },
   { name: "Access Control", symbol: "access" },
-  { name: "Accessories", symbol: "accessories" },
   { name: "Networking", symbol: "networking" },
-  { name: "PABX", symbol: "pabx" },
-  { name: "DSTV", symbol: "dstv" },
   { name: "CCTV", symbol: "cctv" },
 ];
 
-const serviceNodeIds = [8, 54, 22, 50, 15, 39, 40, 25];
+const serviceNodeIds = [54, 22, 15, 25];
 
 function buildGlobe() {
   const pts: V[] = [];
@@ -72,21 +68,7 @@ function drawServiceGlyph(ctx: CanvasRenderingContext2D, symbol: ServiceSymbol, 
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  if (symbol === "communication") {
-    ctx.beginPath();
-    ctx.moveTo(3, 3);
-    ctx.arcTo(13, 3, 13, 13, 2);
-    ctx.arcTo(13, 13, 3, 13, 2);
-    ctx.lineTo(6, 13);
-    ctx.lineTo(3, 15);
-    ctx.closePath();
-    ctx.stroke();
-    for (const dot of [6, 9.5, 13]) {
-      ctx.beginPath();
-      ctx.arc(dot, 8, 0.65, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  } else if (symbol === "support") {
+  if (symbol === "support") {
     ctx.beginPath();
     ctx.arc(8, 8, 5.5, Math.PI, 0);
     ctx.stroke();
@@ -112,21 +94,6 @@ function drawServiceGlyph(ctx: CanvasRenderingContext2D, symbol: ServiceSymbol, 
     ctx.moveTo(8, 10.5);
     ctx.lineTo(8, 12);
     ctx.stroke();
-  } else if (symbol === "accessories") {
-    ctx.beginPath();
-    ctx.moveTo(2, 5);
-    ctx.lineTo(8, 2);
-    ctx.lineTo(14, 5);
-    ctx.lineTo(8, 8);
-    ctx.closePath();
-    ctx.moveTo(2, 5);
-    ctx.lineTo(2, 12);
-    ctx.lineTo(8, 15);
-    ctx.lineTo(14, 12);
-    ctx.lineTo(14, 5);
-    ctx.moveTo(8, 8);
-    ctx.lineTo(8, 15);
-    ctx.stroke();
   } else if (symbol === "networking") {
     ctx.beginPath();
     ctx.moveTo(8, 8);
@@ -141,32 +108,6 @@ function drawServiceGlyph(ctx: CanvasRenderingContext2D, symbol: ServiceSymbol, 
       ctx.arc(px, py, 1.7, 0, Math.PI * 2);
       ctx.fill();
     }
-  } else if (symbol === "pabx") {
-    ctx.beginPath();
-    ctx.moveTo(4, 3);
-    ctx.quadraticCurveTo(2, 5, 5, 9);
-    ctx.quadraticCurveTo(8, 13, 11, 11);
-    ctx.moveTo(4, 3);
-    ctx.lineTo(6, 5);
-    ctx.moveTo(11, 11);
-    ctx.lineTo(13, 13);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(4, 3, 1.7, 0, Math.PI * 2);
-    ctx.arc(13, 13, 1.7, 0, Math.PI * 2);
-    ctx.stroke();
-  } else if (symbol === "dstv") {
-    ctx.beginPath();
-    ctx.moveTo(3, 6);
-    ctx.quadraticCurveTo(8, 13, 13, 6);
-    ctx.moveTo(3, 6);
-    ctx.lineTo(13, 6);
-    ctx.moveTo(8, 10);
-    ctx.lineTo(8, 14);
-    ctx.moveTo(5, 14);
-    ctx.lineTo(11, 14);
-    ctx.arc(8, 6, 8, Math.PI * 1.25, Math.PI * 1.75);
-    ctx.stroke();
   } else {
     drawRoundedRect(ctx, 2, 5, 9, 7, 1);
     ctx.stroke();
