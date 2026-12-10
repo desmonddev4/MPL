@@ -1,6 +1,7 @@
 "use client";
 
-import { MessageCircle, ShoppingCart } from "lucide-react";
+import { ArrowRight, MessageCircle, ShoppingCart } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { useToast } from "@/components/ToastProvider";
@@ -10,6 +11,7 @@ import { site } from "@/lib/site";
 export default function ProductDetailActions({ product }: { product: Product }) {
   const { addItem, openCart } = useCart();
   const { showToast } = useToast();
+  const router = useRouter();
   const [added, setAdded] = useState(false);
   const message = `Hello, I am interested in ${product.title}. Please confirm the exact specifications, current price and availability.`;
   const whatsappUrl = `${site.whatsapp}?text=${encodeURIComponent(message)}`;
@@ -25,6 +27,9 @@ export default function ProductDetailActions({ product }: { product: Product }) 
     <div className="mt-4 flex flex-col gap-3 sm:flex-row">
       <button type="button" onClick={addToCart} className="btn-primary">
         <ShoppingCart size={17} /> {added ? "Added to cart" : "Add to cart"}
+      </button>
+      <button type="button" onClick={() => router.push(`/checkout?buyNow=${encodeURIComponent(product.id)}`)} className="btn-glass">
+        Buy now <ArrowRight size={17} />
       </button>
       <a href={whatsappUrl} className="btn-glass">
         <MessageCircle size={17} /> Ask about this product

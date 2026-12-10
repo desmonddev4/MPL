@@ -3,7 +3,9 @@ import { getOrderByReference, reconcileOrderPayment } from "@/lib/payments";
 import { validOrderReference } from "@/lib/order-utils";
 
 export async function GET(request: Request) {
-  const reference = new URL(request.url).searchParams.get("reference") ?? "";
+  const requestUrl = new URL(request.url);
+  const reference = requestUrl.searchParams.get("reference") ?? "";
+  const directPurchase = requestUrl.searchParams.get("directPurchase") === "1";
   if (!validOrderReference(reference)) {
     return NextResponse.json({ error: "A valid order reference is required." }, { status: 400 });
   }
@@ -14,6 +16,7 @@ export async function GET(request: Request) {
   }
 
   const returnUrl = new URL(`/checkout/return?reference=${encodeURIComponent(reference)}`, configuredSiteUrl);
+  if (directPurchase) returnUrl.searchParams.set("directPurchase", "1");
   try {
     const order = await getOrderByReference(reference);
     if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, LoaderCircle, ShieldCheck } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
@@ -12,13 +13,21 @@ import CustomSelect from "@/components/CustomSelect";
 export default function CheckoutForm() {
   const { items, hydrated } = useCart();
   const { products, loading: loadingProducts, error: loadError } = useStoreProducts();
+  const searchParams = useSearchParams();
+  const isBuyNow = searchParams.has("buyNow");
+  const buyNowProductId = searchParams.get("buyNow");
+  const checkoutItems = useMemo(() => {
+    if (!isBuyNow) return items;
+    if (!buyNowProductId || !/^[a-z0-9-]{1,80}$/.test(buyNowProductId)) return [];
+    return [{ productId: buyNowProductId, quantity: 1 }];
+  }, [buyNowProductId, isBuyNow, items]);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [selectedRegion, setSelectedRegion] = useState("");
-  const cartLines = useMemo(() => items.flatMap((item) => {
+  const cartLines = useMemo(() => checkoutItems.flatMap((item) => {
     const product = products.find((entry) => entry.id === item.productId);
     return product ? [{ ...item, product }] : [];
-  }), [items, products]);
+  }), [checkoutItems, products]);
   const subtotal = cartLines.reduce((sum, item) => sum + item.product.priceGhs * item.quantity, 0);
   const allPricesConfirmed = cartLines.length > 0 && cartLines.every(({ product }) => product.priceConfirmed);
 
@@ -36,7 +45,8 @@ export default function CheckoutForm() {
       city: formData.get("city"),
       region: formData.get("region"),
       deliveryNotes: formData.get("deliveryNotes"),
-      items: items.map(({ productId, quantity }) => ({ productId, quantity })),
+      items: checkoutItems.map(({ productId, quantity }) => ({ productId, quantity })),
+      directPurchase: isBuyNow,
     };
 
     try {
@@ -64,19 +74,25 @@ export default function CheckoutForm() {
     return <div role="alert" className="rounded-2xl border border-red-500/30 bg-red-50 p-5 text-sm text-red-800">{loadError}</div>;
   }
 
-  if (items.length === 0 || cartLines.length === 0) {
+  if (checkoutItems.length === 0 || cartLines.length === 0) {
     return (
       <div className="glass rounded-2xl p-8 text-center">
-        <p className="text-brand-ink/70">Your cart is empty or some products are no longer available.</p>
+        <p className="text-brand-ink/70">
+          {isBuyNow ? "This product is no longer available." : "Your cart is empty or some products are no longer available."}
+        </p>
         <Link href="/shop" className="btn-primary mt-5">Return to shop</Link>
       </div>
     );
   }
 
+  const backHref = isBuyNow ? `/shop/${encodeURIComponent(checkoutItems[0].productId)}` : "/cart";
+
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
       <form onSubmit={submitCheckout} className="glass rounded-3xl p-5 sm:p-7">
-        <Link href="/cart" className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline"><ArrowLeft size={15} /> Back to cart</Link>
+        <Link href={backHref} className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline">
+          <ArrowLeft size={15} /> {isBuyNow ? "Back to product" : "Back to cart"}
+        </Link>
         <h2 className="mt-5 font-display text-xl font-semibold text-brand-deep">Delivery and contact details</h2>
         <p className="mt-1 text-sm text-brand-ink/60">We use these details to deliver your order and call you to agree on the delivery charge before dispatch.</p>
 
@@ -121,7 +137,7 @@ export default function CheckoutForm() {
         <p className="mt-4 rounded-xl border border-amber-500/30 bg-amber-50 p-3 text-sm text-amber-900">
           We&apos;ll call you to agree on the delivery charge. It is not included in your online payment, and we won&apos;t dispatch until you agree.
         </p>
-        {!allPricesConfirmed && <p role="alert" className="mt-4 rounded-xl border border-amber-500/30 bg-amber-50 p-3 text-sm text-amber-900">Payment is disabled until the owner confirms the prices of every product in your cart.</p>}
+        {!allPricesConfirmed && <p role="alert" className="mt-4 rounded-xl border border-amber-500/30 bg-amber-50 p-3 text-sm text-amber-900">Payment is disabled until the owner confirms the prices of every product in your order.</p>}
 
         <button type="submit" disabled={submitting || !allPricesConfirmed} className="btn-primary mt-5 w-full disabled:cursor-not-allowed disabled:opacity-50">
           {submitting ? <><LoaderCircle size={16} className="animate-spin" /> Connecting to secure checkout...</> : <>Continue to payment <ArrowRight size={16} /></>}

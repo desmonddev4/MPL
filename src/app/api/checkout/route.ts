@@ -38,6 +38,7 @@ export async function POST(request: Request) {
     typeof payload.email !== "string" ||
     typeof payload.addressLine !== "string" || typeof payload.city !== "string" ||
     typeof payload.region !== "string" || typeof payload.smsConsent !== "boolean" ||
+    (payload.directPurchase !== undefined && typeof payload.directPurchase !== "boolean") ||
     !validText(payload.name, 120) || !validText(payload.phone, 40) ||
     !validText(payload.email, 254) ||
     !validText(payload.addressLine, 240) || !validText(payload.city, 100) ||
@@ -74,6 +75,10 @@ export async function POST(request: Request) {
   }
   if (lines.length === 0 || lines.length > 30 || lines.some((line) => line.quantity > 99)) {
     return NextResponse.json({ error: "Your cart must contain between 1 and 30 products." }, { status: 400 });
+  }
+  const directPurchase = payload.directPurchase === true;
+  if (directPurchase && (lines.length !== 1 || lines[0].quantity !== 1)) {
+    return NextResponse.json({ error: "Buy now checkout must contain exactly one product." }, { status: 400 });
   }
 
   const supabase = getSupabaseAdmin();
@@ -168,6 +173,7 @@ export async function POST(request: Request) {
       email,
       customerName: payload.name.trim(),
       customerPhone: phone,
+      directPurchase,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Paystack checkout could not be initialized.";

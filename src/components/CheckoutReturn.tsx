@@ -15,7 +15,15 @@ type OrderStatus = {
   confirmationSmsStatus: "not_ready" | "not_requested" | "pending" | "sent" | "failed";
 };
 
-export default function CheckoutReturn({ reference, cancelled }: { reference: string; cancelled: boolean }) {
+export default function CheckoutReturn({
+  reference,
+  cancelled,
+  directPurchase,
+}: {
+  reference: string;
+  cancelled: boolean;
+  directPurchase: boolean;
+}) {
   const { clearCart } = useCart();
   const { showToast } = useToast();
   const [order, setOrder] = useState<OrderStatus | null>(null);
@@ -48,8 +56,8 @@ export default function CheckoutReturn({ reference, cancelled }: { reference: st
   }, [attempts, cancelled, checkStatus, order?.paymentStatus, reference]);
 
   useEffect(() => {
-    if (order?.paymentStatus === "paid") clearCart();
-  }, [clearCart, order?.paymentStatus]);
+    if (order?.paymentStatus === "paid" && !directPurchase) clearCart();
+  }, [clearCart, directPurchase, order?.paymentStatus]);
 
   useEffect(() => {
     if (order?.paymentStatus === "paid") {
@@ -95,16 +103,24 @@ export default function CheckoutReturn({ reference, cancelled }: { reference: st
             <>
               <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-amber-100 text-amber-800"><CircleAlert size={27} /></span>
               <h1 className="mt-5 font-display text-2xl font-semibold text-brand-deep">Payment was cancelled</h1>
-              <p className="mt-2 text-sm text-brand-ink/65">No payment has been confirmed. You can return to your cart and try again.</p>
-              <Link href="/cart" className="btn-primary mt-6">Return to cart</Link>
+              <p className="mt-2 text-sm text-brand-ink/65">
+                {directPurchase
+                  ? "No payment has been confirmed. You can return to the shop and try again."
+                  : "No payment has been confirmed. You can return to your cart and try again."}
+              </p>
+              <Link href={directPurchase ? "/shop" : "/cart"} className="btn-primary mt-6">{directPurchase ? "Return to shop" : "Return to cart"}</Link>
             </>
           ) : failed ? (
             <>
               <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-red-100 text-red-700"><CircleAlert size={27} /></span>
               <h1 className="mt-5 font-display text-2xl font-semibold text-brand-deep">Payment was not completed</h1>
-              <p className="mt-2 text-sm text-brand-ink/65">Your order was not marked as paid. Please return to the cart to try another payment.</p>
+              <p className="mt-2 text-sm text-brand-ink/65">
+                {directPurchase
+                  ? "Your order was not marked as paid. Please return to the shop to try again."
+                  : "Your order was not marked as paid. Please return to the cart to try another payment."}
+              </p>
               <p className="mt-3 text-xs text-brand-ink/50">Order ID: {reference}</p>
-              <Link href="/cart" className="btn-primary mt-6">Return to cart</Link>
+              <Link href={directPurchase ? "/shop" : "/cart"} className="btn-primary mt-6">{directPurchase ? "Return to shop" : "Return to cart"}</Link>
             </>
           ) : (
             <>

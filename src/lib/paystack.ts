@@ -31,6 +31,7 @@ export async function initiatePaystackCheckout(input: {
   email: string;
   customerName: string;
   customerPhone: string;
+  directPurchase: boolean;
 }) {
   const amountPesewas = Math.round(input.amountGhs * 100);
   if (!Number.isSafeInteger(amountPesewas) || amountPesewas <= 0) {
@@ -38,6 +39,10 @@ export async function initiatePaystackCheckout(input: {
   }
 
   const siteOrigin = getSiteOrigin();
+  const callbackUrl = new URL("/api/payments/paystack/callback", siteOrigin);
+  callbackUrl.searchParams.set("reference", input.reference);
+  if (input.directPurchase) callbackUrl.searchParams.set("directPurchase", "1");
+
   const response = await fetch(`${PAYSTACK_API_URL}/transaction/initialize`, {
     method: "POST",
     headers: {
@@ -50,7 +55,7 @@ export async function initiatePaystackCheckout(input: {
       amount: amountPesewas,
       currency: "GHS",
       reference: input.reference,
-      callback_url: `${siteOrigin}/api/payments/paystack/callback?reference=${encodeURIComponent(input.reference)}`,
+      callback_url: callbackUrl.toString(),
       metadata: {
         order_reference: input.reference,
         customer_name: input.customerName,

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ArrowRight, Search, ShoppingCart, SlidersHorizontal, X } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
@@ -15,6 +16,7 @@ type SortOrder = "featured" | "price-low" | "price-high" | "name";
 export default function ShopCatalog({ products }: { products: Product[] }) {
   const { addItem, openCart, storageWarning } = useCart();
   const { showToast } = useToast();
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All categories");
   const [sortOrder, setSortOrder] = useState<SortOrder>("featured");
@@ -58,6 +60,10 @@ export default function ShopCatalog({ products }: { products: Product[] }) {
     setAnnouncement(`${product.title} added to your cart.`);
     showToast({ title: "Added to cart", description: product.title, variant: "success" });
     openCart();
+  };
+
+  const buyProduct = (product: Product) => {
+    router.push(`/checkout?buyNow=${encodeURIComponent(product.id)}`);
   };
 
   return (
@@ -139,9 +145,14 @@ export default function ShopCatalog({ products }: { products: Product[] }) {
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-brand-ink/45">{product.priceConfirmed ? "Current price" : "Indicative price"}</p>
                   <p className="mt-0.5 font-display text-lg font-semibold text-brand-deep">{formatPrice(product.priceGhs)}</p>
                 </div>
-                <button type="button" onClick={() => addProduct(product)} className="btn-primary mt-2.5 w-full !py-1.5">
-                  <ShoppingCart size={16} /> Add to cart
-                </button>
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
+                  <button type="button" onClick={() => addProduct(product)} className="btn-primary w-full !px-2 !py-1.5 text-xs sm:text-sm">
+                    <ShoppingCart size={16} /> Add to cart
+                  </button>
+                  <button type="button" onClick={() => buyProduct(product)} className="btn-glass w-full !px-2 !py-1.5 text-xs sm:text-sm">
+                    Buy now <ArrowRight size={15} />
+                  </button>
+                </div>
               </div>
             </article>
           ))}
