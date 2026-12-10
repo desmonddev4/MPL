@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 
 const categories = [
   { icon: Network, label: "Networking" },
-  { icon: Phone, label: "PABX & telephone systems" },
-  { icon: ShieldCheck, label: "CCTV & security" },
-  { icon: KeyRound, label: "Access control" },
+  { icon: Phone, label: "PABX & Telephone Systems" },
+  { icon: ShieldCheck, label: "CCTV & Security" },
+  { icon: KeyRound, label: "Access Control" },
 ];
 
 const perks = [

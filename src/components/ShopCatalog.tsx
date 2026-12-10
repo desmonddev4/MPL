@@ -31,7 +31,12 @@ export default function ShopCatalog({ products }: { products: Product[] }) {
       if (!key) continue;
       if (!labelsByCategory.has(key)) labelsByCategory.set(key, label);
     }
-    return ["All categories", ...labelsByCategory.values()];
+    const orderedCategories = Array.from(labelsByCategory.values()).sort((a, b) => {
+      if (a.toLocaleLowerCase() === "others") return 1;
+      if (b.toLocaleLowerCase() === "others") return -1;
+      return b.length - a.length;
+    });
+    return ["All categories", ...orderedCategories];
   }, [products]);
   const visibleProducts = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();

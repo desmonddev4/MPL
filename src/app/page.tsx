@@ -48,7 +48,7 @@ export default function Home() {
             </dl>
           </div>
 
-          <div className="relative h-auto min-h-[250px]">
+          <div className="relative mx-auto w-full max-w-[36rem] lg:mx-0 lg:max-w-none">
             <GlobeHero />
           </div>
         </div>

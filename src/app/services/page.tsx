@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PageHero, SectionHeading } from "@/components/PagePrimitives";
-import { services } from "@/lib/content";
+import ServicesPageCards from "@/components/ServicesPageCards";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -24,22 +24,8 @@ export default function ServicesPage() {
 
       <section className="section pt-0">
         <div className="container-x">
-          <SectionHeading compact title="Our services" description="Choose one service or bring us a wider project. We can help plan the right combination for your site." />
-          <div data-scroll-stagger className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map(({ image, imageAlt, title, text }, index) => (
-              <article key={title} data-scroll-reveal className="card group flex flex-col rounded-[2rem] border border-white bg-white p-4 shadow-xl shadow-brand/10 sm:p-5">
-                <div className="product-media relative aspect-[4/3] bg-brand-mist">
-                  <Image src={image} alt={imageAlt} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                </div>
-                <div className="flex flex-1 flex-col px-2 pb-2 pt-5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-brand-signal">0{index + 1}</p>
-                  <h2 className="mt-2 font-display text-xl font-semibold text-brand-deep">{title}</h2>
-                  <p className="mt-3 flex-1 leading-relaxed text-brand-ink/70">{text}</p>
-                  <Link href="/quote" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand">Ask about this service <ArrowRight size={16} /></Link>
-                </div>
-              </article>
-            ))}
-          </div>
+          <SectionHeading compact title="Our services" description="Choose our service or bring us a wider project. We can help plan the right combination for your site." />
+          <ServicesPageCards />
         </div>
       </section>
 

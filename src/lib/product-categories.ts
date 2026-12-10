@@ -1,12 +1,12 @@
 export const PRODUCT_CATEGORIES = [
-  "Networking",
   "PABX & Telephone Systems",
   "UPS & Backup Batteries",
+  "Unifi Communication",
+  "Peripherals & Accessories",
+  "Computer Hardware",
   "CCTV & Security",
   "Access Control",
+  "Networking",
   "DSTV",
-  "Unifi Communication",
-  "Computer Hardware",
-  "Peripherals & Accessories",
   "Others",
 ] as const;

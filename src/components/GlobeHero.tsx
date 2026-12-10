@@ -95,8 +95,8 @@ export default function GlobeHero() {
       s.pitch += (s.tp - s.pitch) * 0.06;
 
       const desktop = desktopViewport.matches;
-      const R = Math.min(w * 0.46, h * 0.46);
-      const cx = w * (desktop ? 0.52 : 0.58), cy = h * (desktop ? 0.5 : 0.5);
+      const R = Math.min(w * 0.42, h * 0.42);
+      const cx = w * (desktop ? 0.52 : 0.5), cy = h * 0.5;
       const cyw = Math.cos(s.yaw), syw = Math.sin(s.yaw), cp = Math.cos(s.pitch), sp = Math.sin(s.pitch);
 
       // Sphere body
@@ -194,7 +194,7 @@ export default function GlobeHero() {
 
   return (
     <div className="relative w-full">
-      <div ref={wrap} className="relative h-[min(50svh,440px)] min-h-[290px] w-full lg:h-[min(70svh,620px)] lg:w-full">
+      <div ref={wrap} className="relative mx-auto h-[min(38svh,300px)] min-h-[220px] w-full max-w-[36rem] sm:h-[min(42svh,360px)] sm:min-h-[260px] lg:h-[min(64svh,520px)] lg:min-h-[360px] lg:max-w-none">
         <canvas
           ref={cv}
           role="img"
