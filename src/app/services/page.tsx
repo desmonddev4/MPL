@@ -16,7 +16,7 @@ export default function ServicesPage() {
       <PageHero
         compact
         eyebrow="What we do"
-        title="One team for connected, secure workplaces."
+        title="One Partner for IT, Connectivity and Security."
         description="From system planning to installation and support, we help organisations build the IT and communication systems their work depends on."
       >
         <Link href="/quote" className="btn-primary !px-5 !py-2.5 text-xs sm:text-sm">Discuss a project <ArrowRight size={14} /></Link>
