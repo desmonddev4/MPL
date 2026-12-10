@@ -61,7 +61,7 @@ export default function ContactPage() {
             <h2 className="mt-3 font-display text-2xl font-semibold text-brand-deep sm:text-3xl">Adabraka, Accra</h2>
             <p className="mt-3 max-w-lg leading-relaxed text-brand-ink/70">Micro Product (Gh) Limited<br />{site.address.join(", ")}<br />Ghana</p>
             <a
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address.join(", ") + ", Accra, Ghana")}`}
+              href="https://maps.app.goo.gl/jUW9o251yWt5H86m9"
               target="_blank"
               rel="noreferrer"
               className="btn-primary mt-7"
