@@ -41,7 +41,7 @@ export default async function ProductDetailPage({ params }: Props) {
           <div className="glass rounded-[2rem] p-5 sm:p-7 lg:p-8">
             <p className="text-xs font-semibold uppercase tracking-[.16em] text-brand-signal">Product details</p>
             <h1 className="mt-2 font-display text-2xl font-semibold leading-tight tracking-tight text-brand-deep sm:text-3xl">{product.title}</h1>
-            <p className="mt-3 text-sm leading-relaxed text-brand-ink/70">{product.details}</p>
+            <p className="mt-3 text-justify text-sm leading-relaxed text-brand-ink/70">{product.details}</p>
 
             <div className="mt-5 border-y border-brand/10 py-3">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-ink/50">{product.priceConfirmed ? "Current price" : "Indicative price"}</p>

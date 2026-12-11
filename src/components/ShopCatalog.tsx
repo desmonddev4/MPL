@@ -139,7 +139,7 @@ export default function ShopCatalog({ products }: { products: Product[] }) {
               </div>
               <div className="flex flex-1 flex-col px-1 pb-1 pt-4">
                 <h2 className="font-display text-[17px] font-semibold text-brand-deep">{product.title}</h2>
-                {product.text && <p className="mt-1 flex-1 text-xs leading-relaxed text-brand-ink/65">{product.text}</p>}
+                {product.text && <p className="mt-1 flex-1 text-justify text-xs leading-relaxed text-brand-ink/65">{product.text}</p>}
                 <Link href={`/shop/${product.id}`} className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:underline">
                   View details <ArrowRight size={13} />
                 </Link>

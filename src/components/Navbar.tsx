@@ -26,6 +26,7 @@ export default function Navbar() {
   }, [open, isCartOpen]);
 
   return (
+    <>
     <header className={styles.header}>
       {/* Knocks the white out of logo.jpeg: the whiter a pixel, the more transparent it becomes. */}
       <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: "absolute" }}>
@@ -40,15 +41,12 @@ export default function Navbar() {
       </svg>
       <div className={`${styles.topBar} ${scrolled ? styles.topBarCollapsed : ""}`}>
         <div className={`${styles.container} ${styles.topBarContent}`}>
-          <span>{site.address.join(", ")}</span>
+          <span className={styles.addressCard}>{site.address.join(", ")}</span>
           <div className={styles.contactLinks}>
             {site.phones.map((phone) => (
               <a key={phone.href} href={phone.href} className={styles.contactLink}><Phone size={13} />{phone.label}</a>
             ))}
             <a href={`mailto:${site.email}`} className={styles.contactLink}><Mail size={13} />{site.email}</a>
-            <a href={site.whatsapp} target="_blank" rel="noreferrer" aria-label="Chat with us on WhatsApp" title="Chat with us on WhatsApp" className={styles.contactLink}>
-              <Image src="/media/whatsapp%20icon.jpg" alt="" width={18} height={18} className="rounded-full" />
-            </a>
           </div>
         </div>
       </div>
@@ -114,11 +112,27 @@ export default function Navbar() {
             </Link>
           ))}
           <a href={site.whatsapp} className={styles.mobileLink}>
-            WhatsApp {site.whatsappNumber}<Image src="/media/whatsapp%20icon.jpg" alt="" width={18} height={18} className="rounded-full" />
+            WhatsApp {site.whatsappNumber}
           </a>
           <Link href="/quote" className={`${styles.quoteButton} ${styles.quoteButtonMobile}`}>Request a Quote</Link>
         </div>
       </div>
     </header>
+    <div className={styles.floatingWhatsAppContainer}>
+      <span id="whatsapp-help-tooltip" role="tooltip" className={styles.floatingWhatsAppTooltip}>
+        We are here to help 👋
+      </span>
+      <a
+        href={site.whatsapp}
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Chat with us on WhatsApp"
+        aria-describedby="whatsapp-help-tooltip"
+        className={styles.floatingWhatsApp}
+      >
+        <Image src="/media/whatsapp%20icon.jpg" alt="" width={72} height={72} className="max-w-none rounded-full" />
+      </a>
+    </div>
+    </>
   );
 }

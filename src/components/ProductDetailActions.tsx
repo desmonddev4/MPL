@@ -24,15 +24,17 @@ export default function ProductDetailActions({ product }: { product: Product }) 
   };
 
   return (
-    <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-      <button type="button" onClick={addToCart} className="btn-primary whitespace-nowrap">
-        <ShoppingCart size={17} className="shrink-0" /> {added ? "Added to cart" : "Add to cart"}
+    <div className="mt-5 grid gap-3 sm:grid-cols-2">
+      <button type="button" onClick={addToCart} className="btn-primary min-h-12 w-full !px-4 !py-3 whitespace-nowrap sm:col-span-2">
+        <ShoppingCart size={17} className="shrink-0" />
+        {added ? "Added to cart" : "Add to cart"}
       </button>
-      <button type="button" onClick={() => router.push(`/checkout?buyNow=${encodeURIComponent(product.id)}`)} className="btn-glass">
+      <button type="button" onClick={() => router.push(`/checkout?buyNow=${encodeURIComponent(product.id)}`)} className="btn-glass min-h-12 w-full !px-3 !py-3 whitespace-nowrap">
         Buy now <ArrowRight size={17} />
       </button>
-      <a href={whatsappUrl} className="btn-glass">
-        <MessageCircle size={17} /> Ask about this product
+      <a href={whatsappUrl} className="btn-glass min-h-12 w-full !gap-2 !px-3 !py-3 whitespace-nowrap">
+        <MessageCircle size={17} className="shrink-0 text-[#25D366]" />
+        Ask about this product
       </a>
       <span className="sr-only" aria-live="polite">{added ? `${product.title} added to cart.` : ""}</span>
     </div>

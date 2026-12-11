@@ -9,7 +9,6 @@ import GlobeHero from "@/components/GlobeHero";
 import HomeServices from "@/components/HomeServices";
 import WhatsAppProductLink from "@/components/WhatsAppProductLink";
 import { site } from "@/lib/site";
-import { projects } from "@/lib/content";
 import { getLatestStoreProducts } from "@/lib/store";
 
 export const revalidate = 5;
@@ -57,52 +56,6 @@ export default function Home() {
 
       <HomeServices />
 
-      {/* FIELD WORK */}
-      <section className="section bg-brand-mist/60 !py-12 sm:!py-16">
-        <div className="container-x">
-          <div data-scroll-reveal className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[.16em] text-brand-signal">On-site work</p>
-              <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight text-brand-deep sm:text-4xl">Our team in the field</h2>
-              <p className="mt-3 text-base text-brand-ink/70">From hands-on equipment inspections to careful network rack maintenance, our technicians help keep your systems running.</p>
-            </div>
-            <Link href="/services" className="btn-glass self-start md:self-auto">Explore our services <ArrowUpRight size={16} /></Link>
-          </div>
-          <div data-scroll-stagger className="mt-8 grid gap-5 md:grid-cols-2">
-            <article data-scroll-reveal className="glass overflow-hidden rounded-3xl">
-              <div className="product-media relative aspect-[4/3] bg-brand-deep">
-                <Image
-                  src="/media/Technicians Inspecting Utility Equipment.png"
-                  alt="Micro Product technicians inspecting equipment at a customer's site"
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-cover"
-                />
-              </div>
-              <div className="p-5 sm:p-6">
-                <h3 className="font-display text-lg font-semibold text-brand-deep">On-site equipment inspection</h3>
-                <p className="mt-2 text-sm leading-relaxed text-brand-ink/70">Practical technical support, delivered where your team needs it.</p>
-              </div>
-            </article>
-            <article data-scroll-reveal className="glass overflow-hidden rounded-3xl">
-              <div className="product-media relative aspect-[4/3] bg-brand-deep">
-                <Image
-                  src="/media/Network Rack Maintenance Team.png"
-                  alt="Technicians maintaining a network rack and testing its equipment"
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-cover object-center"
-                />
-              </div>
-              <div className="p-5 sm:p-6">
-                <h3 className="font-display text-lg font-semibold text-brand-deep">Network rack maintenance</h3>
-                <p className="mt-2 text-sm leading-relaxed text-brand-ink/70">Careful work on the infrastructure that keeps your organisation connected.</p>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
       {/* SHOP */}
       <section className="section relative isolate overflow-hidden !py-12 sm:!py-16">
         <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-full bg-gradient-to-b from-brand-mist/0 via-brand-mist to-brand-mist/0" />
@@ -117,27 +70,6 @@ export default function Home() {
           <Suspense fallback={<HomepageProductGridFallback />}>
             <HomepageProductGrid />
           </Suspense>
-        </div>
-      </section>
-
-      {/* PROJECTS */}
-      <section className="section !py-12 sm:!py-16">
-        <div className="container-x">
-          <div data-scroll-reveal className="max-w-2xl">
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-brand-deep sm:text-4xl">Work we are proud of</h2>
-            <p className="mt-3 text-base text-brand-ink/70">Large, critical installations delivered on site for organisations that cannot afford downtime.</p>
-          </div>
-          <div data-scroll-stagger className="mt-10 grid gap-5 lg:grid-cols-3">
-            {projects.map((p, i) => (
-              <GlassCard key={p.title} href="/projects" reveal className={`flex flex-col p-8 ${i === 0 ? "lg:row-span-1" : ""}`}>
-                <h3 className="mt-3 font-display text-2xl font-semibold text-brand-deep">{p.title}</h3>
-                <p className="mt-4 flex-1 leading-relaxed text-brand-ink/70">{p.scope}</p>
-                <span className="mt-8 inline-flex items-center gap-2 font-semibold text-brand">
-                  View project <ArrowUpRight size={18} className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
-                </span>
-              </GlassCard>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -189,7 +121,7 @@ async function HomepageProductGrid() {
             <div className="mt-5 flex flex-1 items-start justify-between gap-4">
               <div>
                 <h3 className="font-display text-lg font-semibold text-brand-deep">{product.title}</h3>
-                {product.text && <p className="mt-1 text-sm leading-relaxed text-brand-ink/65">{product.text}</p>}
+                {product.text && <p className="mt-1 text-justify text-sm leading-relaxed text-brand-ink/65">{product.text}</p>}
               </div>
               <span className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand/5 text-brand transition-all duration-300 group-hover:bg-brand group-hover:text-white">
                 <ArrowUpRight size={16} />
