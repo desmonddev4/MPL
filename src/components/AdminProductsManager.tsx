@@ -335,7 +335,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
                       ? selectedImagePreviews.map(({ file, url }, index) => (
                         <div key={`${file.name}-${index}`} className={styles.imagePreview}>
                           <Image src={url} alt={`Preview of ${file.name}`} fill unoptimized sizes="120px" className="object-cover" />
-                          <svg viewBox="0 0 1280 428" aria-hidden="true" className="absolute left-1/2 top-1/2 z-20 h-auto w-[42%] -translate-x-1/2 -translate-y-1/2 blur-[0.7px] drop-shadow-md">
+                          <svg viewBox="0 0 1280 428" aria-hidden="true" className="absolute left-1/2 top-1/2 z-20 h-auto w-[55%] -translate-x-1/2 -translate-y-1/2 blur-[0.7px] drop-shadow-md">
                             <defs>
                               <filter id={`product-preview-logo-${index}`} colorInterpolationFilters="sRGB">
                                 <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -0.276 -0.93 -0.094 0 1.3" result="knocked" />

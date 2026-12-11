@@ -14,7 +14,7 @@ export async function watermarkProductImage(image: Buffer, logo: Buffer): Promis
     })
     .toBuffer({ resolveWithObject: true });
 
-  const logoWidth = Math.round(info.width * 0.42);
+  const logoWidth = Math.round(info.width * 0.55);
   const logoHeight = Math.round(logoWidth / logoAspectRatio);
   const logoX = Math.round((info.width - logoWidth) / 2);
   const logoY = Math.round((info.height - logoHeight) / 2);

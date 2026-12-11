@@ -7,7 +7,7 @@ type Props = ImageProps & {
   watermarkClassName?: string;
 };
 
-export default function ProductImageWithWatermark({ watermarkClassName = "w-[42%]", ...imageProps }: Props) {
+export default function ProductImageWithWatermark({ watermarkClassName = "w-[55%]", ...imageProps }: Props) {
   const filterId = `product-logo-${useId().replace(/:/g, "")}`;
 
   return (
