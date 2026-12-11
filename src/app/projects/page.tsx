@@ -15,7 +15,7 @@ export default function ProjectsPage() {
       <PageHero
         eyebrow="Selected work"
         title="Infrastructure for work that cannot stop."
-        description="A selection of projects across data networking, fibre, voice systems and integrated workplace technology."
+        description="A selection of projects across data Networking, Fibre, Voice Systems and Integrated Workplace Technology."
       >
         <Link href="/quote" className="btn-primary">Plan a project <ArrowUpRight size={16} /></Link>
       </PageHero>
@@ -28,7 +28,7 @@ export default function ProjectsPage() {
               Reliable systems, designed to work together.
             </h2>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-brand-ink/70">
-              Explore selected work across networking, fibre, voice and security, built around the needs of each workplace.
+              Explore selected work across Networking, Fibre, Voice and Security, built around the needs of each workplace.
             </p>
           </div>
           <figure data-scroll-reveal className="group relative min-h-64 overflow-hidden rounded-[2rem] border border-white/75 bg-brand-deep shadow-xl shadow-brand-deep/10 sm:min-h-[350px]">

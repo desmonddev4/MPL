@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { PageHero } from "@/components/PagePrimitives";
 import { useCart } from "@/components/CartProvider";
+import ProductImageWithWatermark from "@/components/ProductImageWithWatermark";
 import { formatPrice } from "@/lib/content";
 import { site } from "@/lib/site";
 import { useStoreProducts } from "@/lib/useStoreProducts";
@@ -50,7 +50,7 @@ export default function CartPageContent() {
                 {cartLines.map(({ product, quantity }) => (
                   <article key={product.id} className="glass flex flex-col gap-4 rounded-2xl p-4 sm:flex-row sm:items-center">
                     <div className={`product-media relative aspect-square w-24 shrink-0 ${product.originalBackground ? "bg-white" : product.photo ? "bg-brand-deep" : "bg-brand-mist"}`}>
-                      <Image src={product.image} alt={product.imageAlt} fill sizes="96px" unoptimized={product.image.startsWith("http")} className={product.originalBackground || product.photo ? "object-cover" : "object-contain p-3"} />
+                      <ProductImageWithWatermark src={product.image} alt={product.imageAlt} fill sizes="96px" unoptimized={product.image.startsWith("http")} className={product.originalBackground || product.photo ? "object-cover" : "object-contain p-3"} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-medium text-brand-signal">{product.category}</p>

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import Image from "next/image";
 import { Check, ChevronDown, LoaderCircle, Package, Save, Search, Trash2, X } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
+import ProductImageWithWatermark from "@/components/ProductImageWithWatermark";
 import { formatPrice } from "@/lib/content";
 import { formatGhanaPhone } from "@/lib/order-utils";
 import styles from "./AdminOrdersManager.module.css";
@@ -522,7 +522,7 @@ export default function AdminOrdersManager({ initialOrders, readOnly = false }: 
                     <li key={item.id} className={styles.orderItem}>
                       <div className={styles.orderItemImage}>
                         {item.product_image_url ? (
-                          <Image
+                          <ProductImageWithWatermark
                             src={item.product_image_url}
                             alt={item.product_image_alt || item.product_title}
                             fill

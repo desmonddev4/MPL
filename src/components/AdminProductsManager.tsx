@@ -6,6 +6,7 @@ import { ArrowRight, LoaderCircle, Pencil, Plus, Save, Trash2, Upload, X } from 
 import { formatPrice } from "@/lib/content";
 import { PRODUCT_CATEGORIES } from "@/lib/product-categories";
 import CustomSelect from "@/components/CustomSelect";
+import ProductImageWithWatermark from "@/components/ProductImageWithWatermark";
 import styles from "./AdminProductsManager.module.css";
 
 type AdminProduct = {
@@ -326,7 +327,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
                           : "No images selected"}
                     </span>
                   </span>
-                  <span className="mt-1 block text-xs font-normal text-brand-ink/50">JPG, PNG or WebP, up to 5 MB each. Images preview immediately and upload when you save. Selecting new files replaces the current image set.</span>
+                  <span className="mt-1 block text-xs font-normal text-brand-ink/50">JPG, PNG or WebP, up to 5 MB each. The logo watermark is applied when you save. Selecting new files replaces the current image set.</span>
                 </label>
                 {(selectedImagePreviews.length > 0 || form.imageUrls.length > 0) && (
                   <div role="group" aria-label="Product image previews" className={styles.imagePreviewGrid}>
@@ -334,6 +335,15 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
                       ? selectedImagePreviews.map(({ file, url }, index) => (
                         <div key={`${file.name}-${index}`} className={styles.imagePreview}>
                           <Image src={url} alt={`Preview of ${file.name}`} fill unoptimized sizes="120px" className="object-cover" />
+                          <svg viewBox="0 0 1280 428" aria-hidden="true" className="absolute bottom-2 right-2 z-20 h-auto w-1/4 drop-shadow-md">
+                            <defs>
+                              <filter id={`product-preview-logo-${index}`} colorInterpolationFilters="sRGB">
+                                <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -0.276 -0.93 -0.094 0 1.3" result="knocked" />
+                                <feComposite in="knocked" in2="SourceAlpha" operator="in" />
+                              </filter>
+                            </defs>
+                            <image href="/logo.jpeg" width="1280" height="428" opacity="0.3" filter={`url(#product-preview-logo-${index})`} />
+                          </svg>
                           <button
                             type="button"
                             onClick={() => setSelectedImageFiles((current) => current.filter((_, imageIndex) => imageIndex !== index))}
@@ -394,7 +404,7 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
               <article key={product.id} className={`card group flex flex-col rounded-3xl border border-white bg-white p-3 shadow-xl shadow-brand/10 sm:p-4 ${product.active ? "" : styles.productHidden}`}>
                 <div className="product-media relative aspect-square w-full rounded-[1.5rem] bg-gradient-to-br from-brand-mist via-white to-brand-mist">
                   <span className="absolute left-3 top-3 z-20 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-brand shadow-sm">{product.category}</span>
-                  <Image
+                  <ProductImageWithWatermark
                     src={product.image_url}
                     alt={product.title}
                     fill

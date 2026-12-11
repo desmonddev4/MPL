@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowRight, ArrowUpRight, ShieldCheck,
 } from "lucide-react";
 import GlassCard from "@/components/GlassCard";
 import GlobeHero from "@/components/GlobeHero";
 import HomeServices from "@/components/HomeServices";
+import ProductImageWithWatermark from "@/components/ProductImageWithWatermark";
 import WhatsAppProductLink from "@/components/WhatsAppProductLink";
 import { site } from "@/lib/site";
 import { getLatestStoreProducts } from "@/lib/store";
@@ -29,10 +29,10 @@ export default function Home() {
               Serving Ghanaian businesses since {site.founded}
             </div>
             <h1 className="hero-in mt-3 font-display text-[2.25rem] font-medium leading-[1.08] tracking-[-0.04em] text-brand-deep sm:text-[2.75rem] xl:text-[3.25rem]" style={{ animationDelay: ".12s" }}>
-              Dependable ICT and Security Services
+              Reliable ICT &amp; Security Solutions
             </h1>
             <p className="hero-in mt-3 max-w-lg text-lg leading-relaxed text-brand-ink/70 sm:text-xl" style={{ animationDelay: ".24s" }}>
-              Since 1996, we have designed, supplied, installed and supported networks, PABX systems, CCTV and access control for businesses and institutions.
+              Delivering trusted Technology, Connectivity and Security solutions for Businesses and Institutions.
             </p>
             <div className="hero-in mt-5 flex flex-wrap gap-3" style={{ animationDelay: ".36s" }}>
               <Link href="/shop" className="btn-glass px-8 py-4 text-lg">Shop products</Link>
@@ -99,8 +99,7 @@ async function HomepageProductGrid() {
           <GlassCard href={`/shop/${product.id}`} className="flex flex-col rounded-[2rem] border border-white bg-white p-4 shadow-xl shadow-brand/10 sm:p-5">
             <div className={`product-media relative aspect-square w-full ${product.originalBackground ? "bg-white" : product.photo ? "bg-brand-deep" : "bg-gradient-to-br from-brand-mist via-white to-brand-mist"}`}>
               <span className="absolute left-4 top-4 z-20 rounded-full bg-white/85 px-3 py-1.5 text-xs font-medium text-brand shadow-sm">{product.category}</span>
-              <span aria-label="Micro Product" className="absolute right-16 top-4 z-20 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-[10px] font-bold tracking-tight text-brand shadow-md">MPL</span>
-              <Image
+              <ProductImageWithWatermark
                 src={product.image}
                 alt={product.imageAlt}
                 fill

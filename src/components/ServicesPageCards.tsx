@@ -29,7 +29,6 @@ export default function ServicesPageCards() {
             <div className="flex flex-1 flex-col px-2 pb-2 pt-5">
               <p className="text-xs font-semibold uppercase tracking-wider text-brand-signal">0{index + 1}</p>
               <h2 className="mt-2 font-display text-xl font-semibold text-brand-deep">{service.title}</h2>
-              <p className="mt-3 flex-1 text-justify leading-relaxed text-brand-ink/70">{service.text}</p>
               <button
                 type="button"
                 onClick={() => setSelectedService(service)}

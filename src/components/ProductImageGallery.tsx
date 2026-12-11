@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
+import ProductImageWithWatermark from "@/components/ProductImageWithWatermark";
 
 type Props = {
   images: string[];
@@ -17,7 +17,7 @@ export default function ProductImageGallery({ images, title, imageAlt }: Props) 
   return (
     <div>
       <div className="product-media relative aspect-[4/3] w-full rounded-[2rem] border border-white bg-white p-3 shadow-xl shadow-brand/10">
-        <Image
+        <ProductImageWithWatermark
           key={selectedImage}
           src={selectedImage}
           alt={selectedIndex === 0 ? imageAlt || title : `${title}, alternate view ${selectedIndex + 1}`}
@@ -41,7 +41,7 @@ export default function ProductImageGallery({ images, title, imageAlt }: Props) 
                 selectedIndex === index ? "border-brand ring-2 ring-brand/20" : "border-brand/10 hover:border-brand/40"
               }`}
             >
-              <Image
+              <ProductImageWithWatermark
                 src={image}
                 alt=""
                 fill

@@ -22,7 +22,7 @@ export default function AboutPage() {
       <PageHero
         eyebrow="About Micro Product"
         title="Technology that works for the people behind it."
-        description={`Micro Product (Gh) Limited has supported Ghanaian businesses with IT and telecommunications solutions since ${site.founded}.`}
+        description={`Micro Product (Gh) Limited has Supported Ghanaian Businesses with IT and Telecommunications Solutions since ${site.founded}.`}
         media={
           <figure data-scroll-reveal className="group relative mx-auto aspect-[4/3] w-full max-w-[420px] overflow-hidden rounded-[2rem] border border-white/75 bg-brand-deep shadow-xl shadow-brand-deep/10 lg:mx-0">
             <Image

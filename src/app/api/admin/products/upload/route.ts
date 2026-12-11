@@ -1,13 +1,14 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getAdminUser } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { watermarkProductImage } from "@/lib/product-image-watermark";
 
-const extensions: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-};
+export const runtime = "nodejs";
+
+const supportedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export async function POST(request: Request) {
   const user = await getAdminUser();
@@ -22,13 +23,29 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "A valid image file is required." }, { status: 400 });
   }
   const file = formData.get("image");
-  if (!(file instanceof File) || file.size === 0 || file.size > 5_000_000 || !extensions[file.type]) {
+  if (!(file instanceof File) || file.size === 0 || file.size > 5_000_000 || !supportedImageTypes.has(file.type)) {
     return NextResponse.json({ error: "Choose a JPG, PNG, or WebP image up to 5 MB." }, { status: 400 });
   }
 
-  const path = `${randomUUID()}.${extensions[file.type]}`;
-  const { error } = await getSupabaseAdmin().storage.from("product-images").upload(path, file, {
-    contentType: file.type,
+  let logo: Buffer;
+  try {
+    logo = await readFile(join(process.cwd(), "public", "logo.jpeg"));
+  } catch (error) {
+    console.error("Could not load the product watermark logo.", error);
+    return NextResponse.json({ error: "Product image watermark is unavailable." }, { status: 500 });
+  }
+
+  let watermarkedImage: Buffer;
+  try {
+    watermarkedImage = await watermarkProductImage(Buffer.from(await file.arrayBuffer()), logo);
+  } catch (error) {
+    console.error("Could not process product image with the brand watermark.", error);
+    return NextResponse.json({ error: "Image could not be processed. Choose a valid JPG, PNG, or WebP image." }, { status: 400 });
+  }
+
+  const path = `${randomUUID()}.webp`;
+  const { error } = await getSupabaseAdmin().storage.from("product-images").upload(path, watermarkedImage, {
+    contentType: "image/webp",
     upsert: false,
   });
   if (error) {

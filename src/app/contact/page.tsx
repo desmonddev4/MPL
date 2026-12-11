@@ -16,7 +16,7 @@ export default function ContactPage() {
       <PageHero
         eyebrow="Get in touch"
         title="Let’s talk about what your business needs."
-        description="Contact our team about a project, a product enquiry or support for your IT and communications systems."
+        description="Contact our team about a project, a product enquiry or support for your IT and Communications Systems."
         media={
           <figure data-scroll-reveal className="relative mx-auto aspect-square w-full max-w-[360px] overflow-hidden rounded-[2rem] border border-white/75 bg-white shadow-xl shadow-brand-deep/10 lg:mx-0">
             <Image

@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ArrowRight, Minus, Plus, ShoppingBag, ShoppingCart, Trash2, X } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
+import ProductImageWithWatermark from "@/components/ProductImageWithWatermark";
 import { formatPrice } from "@/lib/content";
 import { useStoreProducts } from "@/lib/useStoreProducts";
 
@@ -118,7 +118,7 @@ export default function CartDrawer() {
               {cartLines.map(({ product, quantity }) => (
                 <article key={product.id} className="flex gap-3 rounded-2xl border border-brand/10 bg-white p-3 shadow-sm">
                   <div className={`product-media relative aspect-square w-[76px] shrink-0 ${product.originalBackground ? "bg-white" : product.photo ? "bg-brand-deep" : "bg-brand-mist"}`}>
-                    <Image
+                    <ProductImageWithWatermark
                       src={product.image}
                       alt={product.imageAlt}
                       fill

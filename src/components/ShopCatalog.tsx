@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -10,6 +9,7 @@ import { useToast } from "@/components/ToastProvider";
 import WhatsAppProductLink from "@/components/WhatsAppProductLink";
 import { formatPrice, type Product } from "@/lib/content";
 import CustomSelect from "@/components/CustomSelect";
+import ProductImageWithWatermark from "@/components/ProductImageWithWatermark";
 import { PRODUCT_CATEGORIES } from "@/lib/product-categories";
 
 type SortOrder = "featured" | "price-low" | "price-high" | "name";
@@ -127,7 +127,7 @@ export default function ShopCatalog({ products }: { products: Product[] }) {
             <article key={product.id} data-scroll-reveal className="card group flex flex-col rounded-3xl border border-white bg-white p-3 shadow-xl shadow-brand/10 sm:p-4">
               <div className={`product-media relative aspect-square w-full rounded-[1.5rem] ${product.originalBackground ? "bg-white" : product.photo ? "bg-brand-deep" : "bg-gradient-to-br from-brand-mist via-white to-brand-mist"}`}>
                 <span className="absolute left-3 top-3 z-20 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-brand shadow-sm">{product.category}</span>
-                <Image
+                <ProductImageWithWatermark
                   src={product.image}
                   alt={product.imageAlt}
                   fill
