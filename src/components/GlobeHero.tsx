@@ -205,7 +205,7 @@ export default function GlobeHero() {
       s.pitch += (s.tp - s.pitch) * 0.06;
 
       const desktop = desktopViewport.matches;
-      const R = Math.min(w * 0.42, h * 0.42);
+      const R = Math.min(w * 0.36, h * 0.36);
       const cx = w * (desktop ? 0.52 : 0.5), cy = h * 0.5;
       const cyw = Math.cos(s.yaw), syw = Math.sin(s.yaw), cp = Math.cos(s.pitch), sp = Math.sin(s.pitch);
 
@@ -322,12 +322,12 @@ export default function GlobeHero() {
         }
       }
 
-      const labelScale = Math.max(0.78, Math.min(1, R / 300));
-      const fontSize = 22 * labelScale;
-      const labelHeight = 40 * labelScale;
-      const iconSize = 32 * labelScale;
-      const labelPadding = 10 * labelScale;
-      const labelGap = 9 * labelScale;
+      const labelScale = Math.max(0.7, Math.min(1, R / 300));
+      const fontSize = 19 * labelScale;
+      const labelHeight = 34 * labelScale;
+      const iconSize = 26 * labelScale;
+      const labelPadding = 8 * labelScale;
+      const labelGap = 7 * labelScale;
       const visibleServices = serviceMarkers
         .map((service, index) => ({ service, point: P[assignedServiceNodes[index]] }))
         .filter(({ point }) => point.z > visibleDepth)

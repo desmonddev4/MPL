@@ -35,17 +35,8 @@ export default function Home() {
               Since 1996, we have designed, supplied, installed and supported networks, PABX systems, CCTV and access control for businesses and institutions.
             </p>
             <div className="hero-in mt-5 flex flex-wrap gap-3" style={{ animationDelay: ".36s" }}>
-              <Link href="/quote" className="btn-primary px-8 py-4 text-lg">Request a Quote <ArrowRight size={20} /></Link>
               <Link href="/shop" className="btn-glass px-8 py-4 text-lg">Shop products</Link>
             </div>
-            <dl className="hero-in mt-6 hidden max-w-md grid-cols-3 gap-3 sm:grid xl:w-[28rem] xl:shrink-0" style={{ animationDelay: ".48s" }}>
-              {[["30 yrs", "in Business"], ["4", "Engineers"], ["12", "Technicians"]].map(([n, l]) => (
-                <div key={l} className="glass rounded-2xl px-5 py-4">
-                  <dt className="font-display text-3xl font-semibold text-brand">{n}</dt>
-                  <dd className="text-base text-brand-ink/60">{l}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
 
           <div className="relative mx-auto w-full max-w-[36rem] lg:mx-0 lg:max-w-none">

@@ -13,6 +13,8 @@ type Service = (typeof services)[number];
 export default function HomeServices() {
   const [selectedService, setSelectedService] = useState<Service | null>(null);
   const closeDialog = useCallback(() => setSelectedService(null), []);
+  const itSupportService = services.find((service) => service.title === "IT Support Services");
+  const displayedServices = services.filter((service) => service !== itSupportService);
 
   return (
     <>
@@ -23,11 +25,23 @@ export default function HomeServices() {
               <h2 className="font-display text-3xl font-semibold tracking-tight text-brand-deep sm:text-4xl">What we do</h2>
               <p className="mt-3 text-base text-brand-ink/70">From the first consultation to the last cable, our team handles design, supply, installation and support.</p>
             </div>
-            <Link href="/services" className="btn-glass self-start md:self-auto">All services <ArrowUpRight size={16} /></Link>
+            <div className="flex flex-wrap gap-3">
+              {itSupportService && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedService(itSupportService)}
+                  aria-haspopup="dialog"
+                  className="btn-primary self-start md:self-auto"
+                >
+                  IT Support Services <ArrowRight size={16} />
+                </button>
+              )}
+              <Link href="/services" className="btn-glass self-start md:self-auto">All services <ArrowUpRight size={16} /></Link>
+            </div>
           </div>
 
           <div data-scroll-stagger className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((service) => (
+            {displayedServices.map((service) => (
               <GlassCard key={service.title} reveal className="flex flex-col rounded-[2rem] border border-white bg-white p-4 shadow-xl shadow-brand/10 sm:p-5">
                 <div className="product-media relative aspect-[4/3] w-full bg-brand-mist">
                   <Image
