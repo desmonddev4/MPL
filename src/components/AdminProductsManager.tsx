@@ -335,14 +335,15 @@ export default function AdminProductsManager({ initialProducts, readOnly = false
                       ? selectedImagePreviews.map(({ file, url }, index) => (
                         <div key={`${file.name}-${index}`} className={styles.imagePreview}>
                           <Image src={url} alt={`Preview of ${file.name}`} fill unoptimized sizes="120px" className="object-cover" />
-                          <svg viewBox="0 0 1280 428" aria-hidden="true" className="absolute bottom-2 right-2 z-20 h-auto w-1/4 drop-shadow-md">
+                          <svg viewBox="0 0 1280 428" aria-hidden="true" className="absolute left-1/2 top-1/2 z-20 h-auto w-[42%] -translate-x-1/2 -translate-y-1/2 blur-[0.7px] drop-shadow-md">
                             <defs>
                               <filter id={`product-preview-logo-${index}`} colorInterpolationFilters="sRGB">
                                 <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -0.276 -0.93 -0.094 0 1.3" result="knocked" />
-                                <feComposite in="knocked" in2="SourceAlpha" operator="in" />
+                                <feComposite in="knocked" in2="SourceAlpha" operator="in" result="logo" />
+                                <feGaussianBlur in="logo" stdDeviation="0.8" />
                               </filter>
                             </defs>
-                            <image href="/logo.jpeg" width="1280" height="428" opacity="0.3" filter={`url(#product-preview-logo-${index})`} />
+                            <image href="/logo.jpeg" width="1280" height="428" opacity="0.22" filter={`url(#product-preview-logo-${index})`} />
                           </svg>
                           <button
                             type="button"
