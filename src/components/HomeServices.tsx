@@ -22,7 +22,7 @@ export default function HomeServices() {
         <div className="container-x">
           <div data-scroll-reveal className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <h2 className="font-display text-3xl font-semibold tracking-tight text-brand-deep sm:text-4xl">What we do</h2>
+              <h2 className="font-display text-3xl font-semibold tracking-tight text-brand-deep sm:text-4xl">Our Solutions</h2>
               <p className="mt-3 text-base text-brand-ink/70">Delivering Innovative IT, Telecommunication, Networking and Security solutions for Businesses and Institutions.</p>
             </div>
             <div className="flex flex-wrap gap-3">
